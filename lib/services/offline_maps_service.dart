@@ -207,7 +207,29 @@ class OfflineMapsService {
     final features = (data['features'] as List).cast<Map<String, dynamic>>();
     final regions = features.map(OfflineMapRegion.fromFeature).toList();
     try {
-      await _boundsCacheFile().then((f) => f.writeAsString(body));
+      // Es conserven a la cache les regions que ja no són al servidor, per
+      // poder seguir mostrant el rectangle de les que s'hi van descarregar.
+      final file = await _boundsCacheFile();
+      final newIds = regions.map((r) => r.id.toLowerCase()).toSet();
+      final merged = [...features];
+      for (final old in await cachedRegions()) {
+        if (newIds.contains(old.id.toLowerCase())) continue;
+        merged.add({
+          'type': 'Feature',
+          'id': old.id,
+          'properties': {
+            'id': old.id,
+            'name': old.name,
+            'bounds': '${old.minLon},${old.minLat},${old.maxLon},${old.maxLat}',
+            if (old.fileSizeBytes != null)
+              'file_size_bytes': old.fileSizeBytes,
+          },
+          'geometry': old.geometry,
+        });
+      }
+      await file.writeAsString(
+        jsonEncode({'type': 'FeatureCollection', 'features': merged}),
+      );
     } catch (e) {
       debugPrint('⚠️ [OFFLINE] No s\'ha pogut desar la cache de regions: $e');
     }

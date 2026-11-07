@@ -24,6 +24,10 @@ class Track {
   final double currentHeading;
   final double currentSpeed;
 
+  List<List<double>>? _cachedCoordinates;
+  List<double>? _cachedDistances;
+  List<double>? _cachedAltitudes;
+
   Track({
     this.points = const [],
     TrackStats? stats,
@@ -54,10 +58,12 @@ class Track {
   // ─────────────────────────────────────────────────────────────
   // 🔌 GETTERS DE RETROCOMPATIBILITAT PER EVITAR TRENCAMENTS
   // ─────────────────────────────────────────────────────────────
-  List<List<double>> get coordinates =>
+  List<List<double>> get coordinates => _cachedCoordinates ??=
       points.map((p) => [p.position.longitude, p.position.latitude]).toList();
-  List<double> get distances => points.map((p) => p.distanceAtPoint).toList();
-  List<double> get altitudes => points.map((p) => p.altitude).toList();
+  List<double> get distances =>
+      _cachedDistances ??= points.map((p) => p.distanceAtPoint).toList();
+  List<double> get altitudes =>
+      _cachedAltitudes ??= points.map((p) => p.altitude).toList();
   List<bool> get isHgtFixed => points.map((p) => p.isHgtFixed).toList();
   List<DateTime> get timestamps => points.map((p) => p.timestamp).toList();
   List<double> get accuracies => points.map((p) => p.accuracy).toList();

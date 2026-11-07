@@ -198,23 +198,34 @@ class OfflineMapsNotifier extends Notifier<OfflineMapsState> {
     try {
       // Mapes descarregats que ja no són al servidor (o sense connexió).
       final known = infos.map((r) => r.id.toLowerCase()).toSet();
+      final cached = {
+        for (final r in await OfflineMapsService.instance.cachedRegions())
+          r.id.toLowerCase(): r,
+      };
       for (final id in await OfflineMapsService.instance.localRegionIds()) {
         if (known.contains(id.toLowerCase())) continue;
+        final downloadedAt = await OfflineMapsService.instance
+            .regionLastModified(id);
+        final region = cached[id.toLowerCase()];
         infos.add(
-          OfflineRegionInfo(
-            id: id,
-            name: id,
-            minLon: 0,
-            minLat: 0,
-            maxLon: 0,
-            maxLat: 0,
-            geometry: const {},
-            downloaded: true,
-            downloading: false,
-            downloadedAt: await OfflineMapsService.instance.regionLastModified(
-              id,
-            ),
-          ),
+          region != null
+              ? OfflineRegionInfo.fromRegion(
+                  region,
+                  downloaded: true,
+                  downloadedAt: downloadedAt,
+                )
+              : OfflineRegionInfo(
+                  id: id,
+                  name: id,
+                  minLon: 0,
+                  minLat: 0,
+                  maxLon: 0,
+                  maxLat: 0,
+                  geometry: const {},
+                  downloaded: true,
+                  downloading: false,
+                  downloadedAt: downloadedAt,
+                ),
         );
       }
     } catch (e) {

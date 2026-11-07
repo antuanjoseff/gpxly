@@ -143,8 +143,8 @@ class MapScissorsButtons extends ConsumerWidget {
     final importedTrack = ref.watch(importedTrackProvider);
     final recordingTrack = ref.watch(trackRecordingProvider);
 
-    final int importedCoordsCount = importedTrack?.coordinates.length ?? 0;
-    final int recordingCoordsCount = recordingTrack.coordinates.length ?? 0;
+    final int importedCoordsCount = importedTrack?.points.length ?? 0;
+    final int recordingCoordsCount = recordingTrack.points.length;
 
     final bool hasEnoughImported =
         importedCoordsCount >= AppDimensions.minCoordinatesForSelection;
@@ -160,7 +160,7 @@ class MapScissorsButtons extends ConsumerWidget {
         screenHeight * AppDimensions.elevationChartHeightRatio;
 
     final bool hasImportedTrack = importedTrack != null;
-    final bool hasRecordingTrack = recordingTrack.coordinates.isNotEmpty;
+    final bool hasRecordingTrack = recordingTrack.points.isNotEmpty;
 
     // 🔍 Mirem si l'eina de les tisores està oberta en qualsevol estat
     final bool isToolActive = sel.mapToolState != MapSelectionToolState.off;

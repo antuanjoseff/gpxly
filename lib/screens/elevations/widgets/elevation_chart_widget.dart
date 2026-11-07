@@ -363,6 +363,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
                     pastDists: displayPastDists,
                     futureAlts: displayFutureAlts,
                     futureDists: displayFutureDists,
+                    globalDists: globalDists,
                     trackColor: widget.realColor,
                     importedTrackColor: widget.importedColor,
                     forcedMinY: forcedMinY,
@@ -445,6 +446,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
     required List<double> pastDists,
     required List<double> futureAlts,
     required List<double> futureDists,
+    required List<double> globalDists,
     required Color trackColor,
     required Color importedTrackColor,
     required double forcedMinY,
@@ -454,20 +456,16 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
     required double bottomReservedSize,
     required bool futureDashed,
   }) {
-    final int safePastCount = (pastDists.length == pastAlts.length)
-        ? pastDists.length
-        : 0;
-    final int safeFutureCount = (futureDists.length == futureAlts.length)
-        ? futureDists.length
-        : 0;
-
-    final List<FlSpot> pastSpots = [
-      for (int i = 0; i < safePastCount; i++) FlSpot(pastDists[i], pastAlts[i]),
-    ];
-    final List<FlSpot> futureSpots = [
-      for (int i = 0; i < safeFutureCount; i++)
-        FlSpot(futureDists[i], futureAlts[i]),
-    ];
+    final List<FlSpot> pastSpots = ChartLogic.downsample(
+      pastDists,
+      pastAlts,
+      targetPoints: 400,
+    );
+    final List<FlSpot> futureSpots = ChartLogic.downsample(
+      futureDists,
+      futureAlts,
+      targetPoints: 400,
+    );
     final List<FlSpot> allSpots = [...pastSpots, ...futureSpots];
 
     final currentSelection = ref.read(elevationSelectionProvider);
@@ -477,22 +475,22 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
         currentSelection.endTrackIndex != null;
 
     final List<FlSpot> rangeSelectedSpots = [];
-    if (showRangeArea && allSpots.isNotEmpty) {
+    if (showRangeArea && allSpots.isNotEmpty && globalDists.isNotEmpty) {
       final int startClamp = currentSelection.startTrackIndex!.clamp(
         0,
-        allSpots.length - 1,
+        globalDists.length - 1,
       );
       final int endClamp = currentSelection.endTrackIndex!.clamp(
         0,
-        allSpots.length - 1,
+        globalDists.length - 1,
       );
       final double minDist = math.min(
-        allSpots[startClamp].x,
-        allSpots[endClamp].x,
+        globalDists[startClamp],
+        globalDists[endClamp],
       );
       final double maxDistBound = math.max(
-        allSpots[startClamp].x,
-        allSpots[endClamp].x,
+        globalDists[startClamp],
+        globalDists[endClamp],
       );
 
       for (final spot in allSpots) {
@@ -509,7 +507,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
     }) {
       return LineChartBarData(
         spots: spots,
-        isCurved: true,
+        isCurved: spots.length >= 2,
         curveSmoothness: 0.4,
         preventCurveOverShooting: false,
         isStrokeCapRound: true,
@@ -621,7 +619,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
         if (!showRangeArea && allSpots.isNotEmpty)
           LineChartBarData(
             spots: allSpots,
-            isCurved: true,
+            isCurved: allSpots.length >= 2,
             curveSmoothness: 0.4,
             preventCurveOverShooting: false,
             barWidth: 0,
@@ -636,7 +634,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
         if (showRangeArea && rangeSelectedSpots.isNotEmpty)
           LineChartBarData(
             spots: rangeSelectedSpots,
-            isCurved: true,
+            isCurved: rangeSelectedSpots.length >= 2,
             curveSmoothness: 0.4,
             preventCurveOverShooting: false,
             barWidth: 0,

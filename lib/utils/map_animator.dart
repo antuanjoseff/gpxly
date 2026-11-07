@@ -142,7 +142,13 @@ class MapAnimator {
     _lastAnimatedSegment = lastTwo;
 
     // Si hi ha un temporitzador vell corrent en segon pla, el matem del tot abans de trepitjar
-    _activeTimer?.cancel();
+    if (_activeTimer != null) {
+      _activeTimer!.cancel();
+      _activeTimer = null;
+      if (_lastTrack != null) {
+        setTrackLineGeometry(controller, _lastTrack!);
+      }
+    }
 
     final double startLon = lastTwo[0][0];
     final double startLat = lastTwo[0][1];
@@ -154,7 +160,10 @@ class MapAnimator {
 
     isAnimating = true;
 
-    // Arrenquem un ÚNIC rellotge controlat per a coordinar totes les geometries
+    // Assegurem que la línia base té fins a l'últim punt confirmat
+    final baseCoords = coords.sublist(0, coords.length - 1);
+    setTrackLineGeometry(controller, baseCoords);
+
     // Arrenquem un ÚNIC rellotge controlat per a coordinar totes les geometries
     _activeTimer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
       // 🛡️ Si l'estil s'està recarregant, aturem el rellotge immediatament.
@@ -175,14 +184,9 @@ class MapAnimator {
       setUserLocationGeometry(controller, animatedLat, animatedLon);
       _lastUserPos = LatLng(animatedLat, animatedLon);
 
-      // B) CREIXEMENT PROGRESSIU DE LA LÍNIA PRINCIPAL NEGRA/VERMELLA
-      final animatedCoordinates = [
-        ...coords.sublist(0, coords.length - 1),
-        [animatedLon, animatedLat],
-      ];
-      setTrackLineGeometry(controller, animatedCoordinates);
-
-      // C) CAPA SUPERIOR DE POLS VERMELL ELÈCTRIC INTERMITENT (Efecte pols de radar)
+      // B) CAPA SUPERIOR DE POLS VERMELL ELÈCTRIC (Efecte creixement del segment)
+      // En lloc de reserialitzar milers de punts de tot el track cada 30 ms,
+      // animem exclusivament el segment actual de 2 punts a la capa superior.
       final opacity = t < 0.5 ? t * 2 : (1 - t) * 2;
       setAnimatingSegmentGeometry(controller, [
         [startLon, startLat],
@@ -208,8 +212,9 @@ class MapAnimator {
         timer.cancel();
         _activeTimer = null;
 
-        // Fixem la línia real geomètrica final sense retalls provisoris
+        // Fixem la línia real geomètrica final un sol cop i netegem el segment d'animació
         setTrackLineGeometry(controller, coords);
+        setAnimatingSegmentGeometry(controller, []);
         _lastTrack = coords;
 
         // 🎥 GESTIÓ SMART CENTER: Si l'usuari no ha mogut el mapa, acompanyem el desplaçament

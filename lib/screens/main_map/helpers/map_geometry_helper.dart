@@ -32,12 +32,14 @@ class MapGeometryHelper {
 
     if (showingSimulationFuture && importedTrack != null) {
       final int realRouteIndex = remainingTrack.anchorIndex + futureIndex;
-      if (realRouteIndex < importedTrack.coordinates.length) {
-        return importedTrack.coordinates[realRouteIndex];
+      if (realRouteIndex < importedTrack.points.length) {
+        final pos = importedTrack.points[realRouteIndex].position;
+        return [pos.longitude, pos.latitude];
       }
     } else if (importedTrack != null) {
-      if (futureIndex < importedTrack.coordinates.length) {
-        return importedTrack.coordinates[futureIndex];
+      if (futureIndex < importedTrack.points.length) {
+        final pos = importedTrack.points[futureIndex].position;
+        return [pos.longitude, pos.latitude];
       }
     }
     return null;

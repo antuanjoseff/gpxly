@@ -582,7 +582,7 @@ class NavigationNotifier extends Notifier<NavigationState> {
     _nextWaypointAlertIndex = 0;
     _activeWaypointAlarm = null;
 
-    if (imported != null && imported.coordinates.length > 1) {
+    if (imported != null && imported.points.length > 1) {
       final importedLatLng = imported.coordinates
           .map((c) => LatLng(c[1], c[0]))
           .toList();
