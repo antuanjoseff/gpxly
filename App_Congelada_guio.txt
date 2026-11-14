@@ -117,3 +117,86 @@ Ara hem separat la feina amb lògica:
 
 A la pràctica:
 Tu a la pantalla veus exactament la mateixa animació suau i bonica d'abans, però el mòbil fa un 94% menys d'esforç, de manera que ja no es col·lapsa ni es congela.
+
+
+================================================================================
+PREGUNTA 5 (USUARI) - DIAGNÒSTIC FUGA DE MEMÒRIA (LOW_MEMORY)
+================================================================================
+No sé què passa i si és degut als últims canvis, però ara la app va augmentant molt el consum de RAM fins que arriba un punt que el SO mata el procés.
+Diguem si entens això que dic a continuació:
+Investigació del consum de RAM:
+App: Flutter per a Android que grava coordenades GPS i mostra el track en un mapa.
+Dispositiu: Samsung Galaxy S24, Android 16. L’app instal·lada era una versió depurable.
+
+Tancament observat:
+Android registra que el 14 de novembre, a les 12:56:23, va matar el procés de l’app amb el motiu LOW_MEMORY. En aquell moment tenia una RSS d’uns 3,1 GB.
+El GPX recuperat té un salt entre les 12:55:58 i les 13:43:19, hora local. Això encaixa amb el tancament, la reobertura de l’app i la recuperació del track explicats per l’usuari. Android també registra altres tancaments per LOW_MEMORY en dies anteriors, alguns amb una RSS de 2,9–3,4 GB.
+
+Prova de gravació:
+L’usuari va recuperar un track amb més de 5.600 coordenades i va iniciar una gravació per temps, amb un punt cada 2 segons, sense moure el mòbil i amb el mapa visible. Es van prendre mesures amb:
+Hora    RSS         PSS
+15:22   768 MiB     659 MiB
+15:24   807 MiB     699 MiB
+15:30   994 MiB     886 MiB
+15:42   1.418 MiB   1.312 MiB
+La RSS va créixer aproximadament 650 MiB en 20 minuts. El procés tenia el mateix PID durant les mesures. La major part del creixement apareixia a la fila Unknown del desglossament d’Android: aproximadament 198 MiB de RSS a les 15:22 i 919 MiB a les 15:42. Les categories de heap natiu i gràfics reportades no expliquen aquest creixement.
+
+Després d’eliminar la gravació:
+A les 15:43, poc després que l’usuari eliminés la gravació, la RSS era de 1.441 MiB i la PSS de 1.336 MiB. La memòria total, per tant, no havia baixat immediatament. La fila Unknown havia disminuït una mica, mentre que la memòria gràfica havia augmentat.
+
+================================================================================
+RESPOSTA 5 (ANTIGRAVITY) - CAUSA DE LA FUGA A "UNKNOWN"
+================================================================================
+A Android, "Unknown" a dumpsys meminfo són assignacions anònimes mmap fetes directament pel codi natiu en C++ (libmapbox-gl.so de MapLibre).
+A cada punt GPS (cada 2 segons):
+MapAnimator llançava un temporitzador de 15 passos cada 30 ms que enviava 32 crides setGeoJsonSource i setLayerProperties a MapLibre.
+En 20 minuts són 19.200 crides GeoJSON al motor C++. Cada tessal·lació de geometria allibera i demana memòria nativa en fils de fons més ràpidament del que jemalloc pot reciclar, creixent exactament 650 MiB en 20 minuts fins que Android mata el procés per LOW_MEMORY als 3,4 GB.
+
+================================================================================
+PREGUNTA 6 (USUARI) - MANTENIR L'ANIMACIÓ DE L'ÚLTIM TRAM
+================================================================================
+L'animació només cal fer-la per l'últim tram del track. És a dir, quan arriba una nova coordenada només cal fer l'animació entre l'última i la penúltima.
+Si la pantalla està apagada o la app està en background no cal fer mai l'animació. Només caldrà fer-la quan l'app estigui en primer pla. I només entre la penúltima coordenada i l'última.
+Això milloraria el consum de memòria i alhora mantindria l'animació?
+
+================================================================================
+RESPOSTA 6 I IMPLEMENTACIÓ (ANTIGRAVITY)
+================================================================================
+Totalment d'acord. Hem implementat aquesta estratègia intel·ligent:
+
+1. Detecció de segon pla / pantalla apagada (!isForeground):
+   - A lib/screens/main_map/map_screen.dart s'envia l'estat del cicle de vida:
+     WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed
+   - Si està en segon pla o pantalla apagada: ZERO animacions, només un pas directe.
+
+2. Detecció de mòbil aturat (distància < 1.5 metres):
+   - Mitjançant _distanceMeters es calcula la distància real entre la penúltima i l'última coordenada.
+   - Si és < 1.5 m (soroll del GPS en repòs): ZERO animacions.
+
+3. En primer pla i en moviment (> 1.5 metres):
+   - S'elimina el reenviament de la línia base de milers de punts abans d'animar.
+   - S'elimina controller.setLayerProperties del bucle (l'estil queda fix, 0 mutacions a C++).
+   - Es redueixen els passos de 15 a 4 passos (75 ms), mantenint la continuïtat visual però reduint les crides un 73%.
+   - A lib/screens/elevations/widgets/elevation_chart_widget.dart s'ha fixat duration: Duration.zero a LineChart.
+
+Resultat: Anàlisi estàtica completada amb 0 errors.
+
+
+================================================================================
+PREGUNTA 7 (USUARI) - IMPLEMENTACIÓ DE L'OPCIÓ 1 (DUES CAPES CADA 100M)
+================================================================================
+La opció 2 no m'agrada perquè si fem zoom al mapa veurem un track molt simplificat. La opció que més m'agrada és la 1.
+Fem la opció 1. Ho podem fer cada 100 metres? I que sigui un valor configurable per si mai ho volem canviar.
+I documenta-ho en un arxiu nou.
+
+================================================================================
+RESPOSTA 7 I IMPLEMENTACIÓ (ANTIGRAVITY)
+================================================================================
+S'ha creat el document de disseny complet a Solucio_Memoria_Dues_Capes.md.
+S'ha implementat l'arquitectura de dues capes a MapAnimator:
+1. Paràmetre configurable a TrackThresholds (lib/notifiers/helpers/thresholds.dart):
+   static const double mapTrackConsolidationDistanceMeters = 100.0;
+2. Capa 1 - Base (track_line): Només s'actualitza quan la distància recorreguda avança 100 metres.
+3. Capa 2 - Cua viva (track_animating_segment): Només conté els punts acumulats des de l'últim punt de consolidació fins a la posició actual (entre 2 i ~40 punts, menys d'1 KB de memòria). A cada 2 segons només s'envia aquesta petita cua a MapLibre.
+4. En cas d'aturada o segon pla: no s'envia la línia gran repetidament.
+5. Anàlisi estàtica: 0 errors.

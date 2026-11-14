@@ -1,0 +1,1 @@
+adb logcat -d -v time | grep "TrackingService: onDestroy"

@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:strack_rec/models/track.dart';
+import 'package:strack_rec/notifiers/helpers/thresholds.dart';
 import 'package:strack_rec/utils/map_layers.dart';
 
 class MapAnimator {
@@ -12,6 +13,10 @@ class MapAnimator {
   LatLng? _lastUserPos;
   List<List<double>>? _lastTrack;
   List<List<double>>? _lastAnimatedSegment;
+
+  // ─── ARQUITECTURA DE DUES CAPES PER A CONTROL DE RAM ───
+  int _lastConsolidatedIndex = 0;
+  double _lastConsolidatedDistance = 0.0;
 
   // ─── CONTROL DEL SEMÁFORO DE ANIMACIÓN CRÍTICO ───
   Timer? _activeTimer;
@@ -35,6 +40,18 @@ class MapAnimator {
 
   void resume() {
     _suspended = false;
+  }
+
+  void clear() {
+    _activeTimer?.cancel();
+    _activeTimer = null;
+    isAnimating = false;
+    _lastConsolidatedIndex = 0;
+    _lastConsolidatedDistance = 0.0;
+    _lastTrack = null;
+    _lastAnimatedSegment = null;
+    setTrackLineGeometry(controller, []);
+    setAnimatingSegmentGeometry(controller, []);
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -61,32 +78,57 @@ class MapAnimator {
     return LatLng(position.latitude - latOffset, position.longitude);
   }
 
+  static double _distanceMeters(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    const double p = 0.017453292519943295; // pi / 180
+    final double a = 0.5 -
+        cos((lat2 - lat1) * p) / 2 +
+        cos(lat1 * p) * cos(lat2 * p) * (1 - cos((lon2 - lon1) * p)) / 2;
+    return 12742000 * asin(sqrt(a.clamp(0.0, 1.0)));
+  }
+
   // ─────────────────────────────────────────────────────────────
   // 🛰️ 1. LLISCAMENT DEL CERCLE BLAU (Mantenim l'oient A del GPS)
   // ─────────────────────────────────────────────────────────────
-  void animateUserPosition(LatLng? newPos, {double bottomPadding = 0.0}) {
+  void animateUserPosition(
+    LatLng? newPos, {
+    double bottomPadding = 0.0,
+    bool isForeground = true,
+  }) {
     if (newPos == null || isAnimating || _suspended) {
       return; // Si està corrent la gravació, el bucle unificat ja ho mourà
     }
 
-    // newPos = _calculateOffsetTarget(newPos, bottomPadding);
-    if (_lastUserPos == null) {
+    if (_lastUserPos == null || !isForeground) {
       setUserLocationGeometry(controller, newPos.latitude, newPos.longitude);
       _lastUserPos = newPos;
       return;
     }
 
-    _lastUserPos = newPos;
     final from = _lastUserPos!;
     final to = newPos;
+    _lastUserPos = newPos;
 
-    const steps = 15;
-    const dt = Duration(milliseconds: 16);
+    final dist = _distanceMeters(
+      from.latitude,
+      from.longitude,
+      to.latitude,
+      to.longitude,
+    );
+    if (dist < 1.0) {
+      setUserLocationGeometry(controller, to.latitude, to.longitude);
+      return;
+    }
 
-    for (int i = 0; i <= steps; i++) {
+    const steps = 4;
+    const dt = Duration(milliseconds: 50);
+
+    for (int i = 1; i <= steps; i++) {
       Future.delayed(dt * i, () {
-        // 🛡️ Salvaguarda: si s'ha activat una passa de track o l'estil s'està
-        // recarregant, avortem per no escriure sobre un renderer inestable.
         if (isAnimating || _suspended) return;
         final t = i / steps;
         final lat = from.latitude + (to.latitude - from.latitude) * t;
@@ -94,28 +136,36 @@ class MapAnimator {
         setUserLocationGeometry(controller, lat, lon);
       });
     }
-
-    _lastUserPos = newPos;
   }
 
   // ─────────────────────────────────────────────────────────────
   // 📊 2. MOTOR UNIFICAT FLUID DE CREIXEMENT DE LA RUTA (Batec Track)
   // ─────────────────────────────────────────────────────────────
-  void updateFromTrack(Track track, bool userMovedMap) {
+  void updateFromTrack(
+    Track track,
+    bool userMovedMap, {
+    bool isForeground = true,
+  }) {
     _animateTrackProgress(
-      track.coordinates,
-      track.recordingState,
+      track,
       userMovedMap,
+      isForeground: isForeground,
     );
   }
 
   void _animateTrackProgress(
-    List<List<double>> coords,
-    RecordingState state,
-    bool userMovedMap,
-  ) {
+    Track track,
+    bool userMovedMap, {
+    bool isForeground = true,
+  }) {
+    final coords = track.coordinates;
+    final state = track.recordingState;
+
     if (state != RecordingState.recording) {
       _updateFullTrack(coords);
+      _lastConsolidatedIndex = coords.isEmpty ? 0 : coords.length - 1;
+      _lastConsolidatedDistance = track.distance;
+      setAnimatingSegmentGeometry(controller, []);
       if (coords.isNotEmpty) {
         _lastUserPos = LatLng(coords.last[1], coords.last[0]);
         setUserLocationGeometry(
@@ -126,7 +176,14 @@ class MapAnimator {
       }
       return;
     }
-    if (coords.length < 2) return;
+
+    if (coords.length < 2) {
+      _updateFullTrack(coords);
+      _lastConsolidatedIndex = 0;
+      _lastConsolidatedDistance = 0.0;
+      setAnimatingSegmentGeometry(controller, []);
+      return;
+    }
 
     final lastTwo = coords.sublist(coords.length - 2);
 
@@ -145,9 +202,6 @@ class MapAnimator {
     if (_activeTimer != null) {
       _activeTimer!.cancel();
       _activeTimer = null;
-      if (_lastTrack != null) {
-        setTrackLineGeometry(controller, _lastTrack!);
-      }
     }
 
     final double startLon = lastTwo[0][0];
@@ -155,17 +209,67 @@ class MapAnimator {
     final double endLon = lastTwo[1][0];
     final double latFinalDesti = lastTwo[1][1];
 
+    final double distMeters = _distanceMeters(
+      startLat,
+      startLon,
+      latFinalDesti,
+      endLon,
+    );
+
+    // ─────────────────────────────────────────────────────────────
+    // 🧱 ARQUITECTURA DE DUES CAPES: CONSOLIDACIÓ CADA N METRES
+    // ─────────────────────────────────────────────────────────────
+    final double currentDistance = track.distance;
+    final double distSinceLastConsolidation =
+        currentDistance - _lastConsolidatedDistance;
+
+    // Si hem recorregut més de 100 metres (configurable) des de l'última consolidació,
+    // passem els punts acumulats a la Capa Base (track_line)
+    if (distSinceLastConsolidation >=
+        TrackThresholds.mapTrackConsolidationDistanceMeters) {
+      final int newConsolidatedIdx = coords.length - 2;
+      if (newConsolidatedIdx > _lastConsolidatedIndex) {
+        _lastConsolidatedIndex = newConsolidatedIdx;
+        _lastConsolidatedDistance = currentDistance;
+        setTrackLineGeometry(
+          controller,
+          coords.sublist(0, _lastConsolidatedIndex + 1),
+        );
+        _lastTrack = coords.sublist(0, _lastConsolidatedIndex + 1);
+      }
+    }
+
+    // La cua viva només conté els punts des del punt d'unió fins a l'últim
+    final int safeStartIdx = _lastConsolidatedIndex.clamp(0, coords.length - 1);
+    final liveTail = coords.sublist(safeStartIdx);
+
+    // 🛡️ CONDICIÓ D'ESTALVI DE MEMÒRIA:
+    // Si l'app està en segon pla (pantalla apagada) O la distància és menor a 1.5 metres (mòbil aturat / soroll GPS),
+    // NO fem cap animació. Només actualitzem la posició i la cua viva (uns pocs punts, < 1 KB)!
+    if (!isForeground || distMeters < 1.5) {
+      isAnimating = false;
+      _lastUserPos = LatLng(latFinalDesti, endLon);
+      setUserLocationGeometry(controller, latFinalDesti, endLon);
+
+      if (liveTail.length >= 2) {
+        setAnimatingSegmentGeometry(controller, liveTail);
+      }
+
+      if (!userMovedMap && isForeground) {
+        controller.animateCamera(CameraUpdate.newLatLng(_lastUserPos!));
+      }
+      return;
+    }
+
+    // 🏃 ANIMACIÓ DE LA CUA VIVA (NOMÉS EN PRIMER PLA I EN MOVIMENT REAL)
     int currentStep = 0;
-    const int totalSteps = 15; // Passos de la interpolació cinemàtica
+    const int totalSteps = 4; // 4 passos suaus de 75 ms
+    const dt = Duration(milliseconds: 75);
 
     isAnimating = true;
 
-    // Assegurem que la línia base té fins a l'últim punt confirmat
-    final baseCoords = coords.sublist(0, coords.length - 1);
-    setTrackLineGeometry(controller, baseCoords);
-
-    // Arrenquem un ÚNIC rellotge controlat per a coordinar totes les geometries
-    _activeTimer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
+    // NO reenviem mai la línia base de milers de punts! Només animem la petita cua viva!
+    _activeTimer = Timer.periodic(dt, (timer) {
       // 🛡️ Si l'estil s'està recarregant, aturem el rellotge immediatament.
       if (_suspended) {
         timer.cancel();
@@ -180,42 +284,26 @@ class MapAnimator {
       final double animatedLat = startLat + (latFinalDesti - startLat) * t;
       final double animatedLon = startLon + (endLon - startLon) * t;
 
-      // A) LLISCAMENT SÍNCRON DEL PUNT BLAU (Es mou al mateix mil·límetre que el traç)
+      // A) Punt blau
       setUserLocationGeometry(controller, animatedLat, animatedLon);
       _lastUserPos = LatLng(animatedLat, animatedLon);
 
-      // B) CAPA SUPERIOR DE POLS VERMELL ELÈCTRIC (Efecte creixement del segment)
-      // En lloc de reserialitzar milers de punts de tot el track cada 30 ms,
-      // animem exclusivament el segment actual de 2 punts a la capa superior.
-      final opacity = t < 0.5 ? t * 2 : (1 - t) * 2;
-      setAnimatingSegmentGeometry(controller, [
-        [startLon, startLat],
+      // B) Cua viva creixent
+      final animatedTail = [
+        ...coords.sublist(safeStartIdx, coords.length - 1),
         [animatedLon, animatedLat],
-      ]);
-
-      // 🚀 UNITAT I BLINDATGE DE LA GPU:
-      // Declarem de forma fixa les constants del traç d'animació per tancar els forats buits de la línia.
-      controller.setLayerProperties(
-        "track_animating_layer",
-        LineLayerProperties(
-          lineOpacity: opacity,
-          lineColor: "#FF0000",
-          lineWidth: 4.0,
-          lineBlur: 0.0, // 🎯 Forcem double, mai text buit
-          lineOffset: 0.0, // 🎯 Forcem double, mai text buit
-          lineGapWidth: 0.0, // 🎯 Forcem double, mai text buit
-        ),
-      );
+      ];
+      setAnimatingSegmentGeometry(controller, animatedTail);
 
       // 🏁 FINAL DE LA TRANSICIÓ D'AQUEST SEGMENT
       if (currentStep >= totalSteps) {
         timer.cancel();
         _activeTimer = null;
 
-        // Fixem la línia real geomètrica final un sol cop i netegem el segment d'animació
-        setTrackLineGeometry(controller, coords);
-        setAnimatingSegmentGeometry(controller, []);
-        _lastTrack = coords;
+        // Actualitzem la cua viva amb la posició final confirmada
+        if (liveTail.length >= 2) {
+          setAnimatingSegmentGeometry(controller, liveTail);
+        }
 
         // 🎥 GESTIÓ SMART CENTER: Si l'usuari no ha mogut el mapa, acompanyem el desplaçament
         if (!userMovedMap) {

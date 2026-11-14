@@ -822,9 +822,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
           // 🛡️ Re-comprovem abans d'animar la posició de l'usuari
           if (!mounted) return;
+          final isForeground =
+              WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.resumed;
           mapAnimator.animateUserPosition(
             next.position,
             bottomPadding: _currentMapPadding,
+            isForeground: isForeground,
           );
         }
       } on PlatformException catch (e) {
@@ -913,15 +917,19 @@ class _MapScreenState extends ConsumerState<MapScreen>
       if (!styleInitialized || mapController == null || !mounted) return;
       // 🗑️ El track s'ha eliminat
       if (next.points.isEmpty) {
-        mapController!.setGeoJsonSource("track_line", {
-          "type": "FeatureCollection",
-          "features": [],
-        });
+        mapAnimator.clear();
         return;
       }
       try {
         if (next.recordingState == RecordingState.recording) {
-          mapAnimator.updateFromTrack(next, !smartCenterEnabled);
+          final isForeground =
+              WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.resumed;
+          mapAnimator.updateFromTrack(
+            next,
+            !smartCenterEnabled,
+            isForeground: isForeground,
+          );
         }
       } catch (e) {
         print(

@@ -373,6 +373,7 @@ class _ElevationChartWidgetState extends ConsumerState<ElevationChartWidget> {
                     bottomReservedSize: globalBottomReserved,
                     futureDashed: recordingAndFollowing,
                   ),
+                  duration: Duration.zero,
                 ),
               ),
               Positioned.fill(

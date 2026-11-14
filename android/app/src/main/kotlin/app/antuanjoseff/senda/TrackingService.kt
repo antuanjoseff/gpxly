@@ -460,6 +460,7 @@ class TrackingService : Service() {
     }
 
     override fun onDestroy() {
+        Log.i("SENDA", "TrackingService: onDestroy")
         if (debugEnabled) emitSummary("stop")
 
         // Per seguretat, tornem a demanar que es tregui la notificació per si s'ha tancat el servei
