@@ -74,5 +74,5 @@ class TrackThresholds {
   static const int maxSustainedSpeedWindowSeconds = 30;
 
   // Optimització de memòria MapLibre: consolidació del track base cada N metres
-  static const double mapTrackConsolidationDistanceMeters = 100.0;
+  static const double mapTrackConsolidationDistanceMeters = 15.0;
 }
