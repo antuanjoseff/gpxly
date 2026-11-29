@@ -14,6 +14,7 @@ import 'package:strack_rec/notifiers/barometer_settings_notifier.dart'; // 🆕 
 import 'package:strack_rec/notifiers/waypoint_eta_notifier.dart';
 import 'package:strack_rec/screens/stats/notifiers/stats_prefs_notifier.dart';
 import 'package:strack_rec/screens/stats/satellites/screens/satellite_detail_screen.dart';
+import 'package:strack_rec/screens/stats/utils/recorded_waypoint_stats.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 import 'package:strack_rec/providers/barometer_provider.dart';
 import 'package:strack_rec/widgets/gps_accuracy_bars.dart';
@@ -29,10 +30,13 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
   // Mapa de controladors nullable per a inicialització reactiva segura
   Map<String, PageController>? _controllers;
 
-  void _initControllersOnce(dynamic prefs) {
+  void _initControllersOnce(StatsPrefsState prefs) {
     if (_controllers != null) return;
+    final isFollowing = ref.read(navigationProvider).isFollowing;
     _controllers = {
-      'dist': PageController(initialPage: prefs.indices['dist'] ?? 0),
+      'dist': PageController(
+        initialPage: (prefs.indices['dist'] ?? 0).clamp(0, isFollowing ? 2 : 1),
+      ),
       'time': PageController(initialPage: prefs.indices['time'] ?? 0),
       'speed': PageController(initialPage: prefs.indices['speed'] ?? 0),
       'alt': PageController(initialPage: prefs.indices['alt'] ?? 0),
@@ -135,6 +139,7 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
     // track importat estàtic. Gravant, o sense seguiment actiu, el
     // comportament original es manté intacte.
     final bool isFollowing = ref.watch(navigationProvider).isFollowing;
+    final waypointStats = ref.watch(recordedWaypointStatsProvider);
     final liveStats = ref.watch(liveFollowStatsProvider);
     final bool useLiveStats = isFollowing && !isRecording && liveStats.hasData;
 
@@ -217,6 +222,17 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
             t.statRemaining,
             customValue: formatDistanceKm(remainingDistanceKm),
           ),
+        _StatPage(
+          Icons.flag_outlined,
+          null,
+          "",
+          t.statDistanceSinceWaypoint,
+          customValue: formatDistanceKm(
+            waypointStats.distanceMeters == null
+                ? null
+                : waypointStats.distanceMeters! / 1000,
+          ),
+        ),
       ],
       'time': [
         _StatPage(
@@ -246,6 +262,15 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
           "",
           t.statTimeToWaypoint,
           customValue: _formatRemainingToWaypoint(remainingToWaypoint),
+        ),
+        _StatPage(
+          Icons.flag_outlined,
+          null,
+          "",
+          t.statTimeSinceWaypoint,
+          customValue: waypointStats.elapsed == null
+              ? "--:--"
+              : _formatDuration(waypointStats.elapsed!),
         ),
       ],
       'speed': [
@@ -405,6 +430,8 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
               ref.read(statsPrefsProvider.notifier).reorder(oldIndex, newIndex);
             },
             children: currentOrder.map((key) {
+              String statId(int index) =>
+                  '$key:${key == 'dist' && !isFollowing && index == 1 ? 2 : index}';
               return _StatCard(
                 key: ValueKey(key),
                 controller: _controllers![key]!,
@@ -413,10 +440,10 @@ class _TrackStatsScreenState extends ConsumerState<TrackStatsScreen> {
                     .read(statsPrefsProvider.notifier)
                     .setCarouselIdx(key, index),
                 isMapStatSelected: (index) =>
-                    prefsState.mapStatIds.contains('$key:$index'),
+                    prefsState.mapStatIds.contains(statId(index)),
                 onToggleMapStat: (index) => ref
                     .read(statsPrefsProvider.notifier)
-                    .toggleMapStat('$key:$index'),
+                    .toggleMapStat(statId(index)),
                 pages: cardPages[key]!,
               );
             }).toList(),

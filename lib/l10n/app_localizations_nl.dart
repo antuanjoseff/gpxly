@@ -609,6 +609,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statTimeToWaypoint => 'Tijd tot waypoint';
 
   @override
+  String get statTimeSinceWaypoint => 'Tijd sinds laatste waypoint';
+
+  @override
+  String get maxSpeedThreshold => 'Snelheidsgrens';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Afstand sinds laatste waypoint';
+
+  @override
   String get statSpeedCurrent => 'Huidige snelheid';
 
   @override
@@ -1589,6 +1601,18 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
 
   @override
   String get statTimeToWaypoint => 'Tijd tot waypoint';
+
+  @override
+  String get statTimeSinceWaypoint => 'Tijd sinds laatste waypoint';
+
+  @override
+  String get maxSpeedThreshold => 'Snelheidsgrens';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Afstand sinds laatste waypoint';
 
   @override
   String get statSpeedCurrent => 'Huidige snelheid';

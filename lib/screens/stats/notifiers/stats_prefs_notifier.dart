@@ -42,10 +42,12 @@ class StatsPrefsNotifier extends Notifier<StatsPrefsState> {
   static const _validMapStatIds = {
     'dist:0',
     'dist:1',
+    'dist:2',
     'time:0',
     'time:1',
     'time:2',
     'time:3',
+    'time:4',
     'speed:0',
     'speed:1',
     'speed:2',

@@ -609,6 +609,18 @@ class AppLocalizationsDa extends AppLocalizations {
   String get statTimeToWaypoint => 'Tid til waypoint';
 
   @override
+  String get statTimeSinceWaypoint => 'Tid siden sidste waypoint';
+
+  @override
+  String get maxSpeedThreshold => 'Hastighedsgrænse';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Ved eller under grænsen skal maksimalhastigheden holdes i 30 sekunder. Over grænsen bruges den udjævnede hastighed.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Distance siden sidste waypoint';
+
+  @override
   String get statSpeedCurrent => 'Aktuel hastighed';
 
   @override

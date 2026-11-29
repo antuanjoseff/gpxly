@@ -1,6 +1,7 @@
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:strack_rec/notifiers/helpers/thresholds.dart';
 import 'package:strack_rec/utils/geo_utils.dart';
+import 'package:strack_rec/utils/max_speed.dart';
 
 import 'user_position.dart';
 
@@ -58,8 +59,9 @@ class Track {
   // ─────────────────────────────────────────────────────────────
   // 🔌 GETTERS DE RETROCOMPATIBILITAT PER EVITAR TRENCAMENTS
   // ─────────────────────────────────────────────────────────────
-  List<List<double>> get coordinates => _cachedCoordinates ??=
-      points.map((p) => [p.position.longitude, p.position.latitude]).toList();
+  List<List<double>> get coordinates => _cachedCoordinates ??= points
+      .map((p) => [p.position.longitude, p.position.latitude])
+      .toList();
   List<double> get distances =>
       _cachedDistances ??= points.map((p) => p.distanceAtPoint).toList();
   List<double> get altitudes =>
@@ -201,57 +203,11 @@ class Track {
     int minSeconds = TrackThresholds.maxSustainedSpeedWindowSeconds,
   }) {
     if (points.length < 2 || smoothedSpeeds.length != points.length) return 0.0;
-
-    double maxSustained = 0.0;
-
-    for (int endIndex = 1; endIndex < points.length; endIndex++) {
-      final endTime = points[endIndex].timestamp;
-      final startTime = endTime.subtract(Duration(seconds: minSeconds));
-      int startIndex = -1;
-      for (int i = endIndex; i >= 0; i--) {
-        if (!points[i].timestamp.isAfter(startTime)) {
-          startIndex = i;
-          break;
-        }
-      }
-      if (startIndex < 0) continue;
-
-      double minimumSpeed;
-      if (points[startIndex].timestamp == startTime) {
-        minimumSpeed = smoothedSpeeds[startIndex];
-      } else {
-        final rightIndex = startIndex + 1;
-        if (rightIndex > endIndex) continue;
-        final leftTime = points[startIndex].timestamp;
-        final rightTime = points[rightIndex].timestamp;
-        final totalSeconds =
-            rightTime.difference(leftTime).inMilliseconds / 1000.0;
-        if (totalSeconds <= 0.0) continue;
-        final elapsedSeconds =
-            startTime.difference(leftTime).inMilliseconds / 1000.0;
-        final fraction = elapsedSeconds / totalSeconds;
-        minimumSpeed =
-            smoothedSpeeds[startIndex] +
-            (smoothedSpeeds[rightIndex] - smoothedSpeeds[startIndex]) *
-                fraction;
-      }
-
-      if (!minimumSpeed.isFinite || minimumSpeed < 0.0) continue;
-      for (int i = startIndex + 1; i <= endIndex; i++) {
-        final speed = smoothedSpeeds[i];
-        if (!speed.isFinite || speed < 0.0) {
-          minimumSpeed = -1.0;
-          break;
-        }
-        if (speed < minimumSpeed) minimumSpeed = speed;
-      }
-
-      if (minimumSpeed >= 0.0 && minimumSpeed > maxSustained) {
-        maxSustained = minimumSpeed;
-      }
+    final maximum = MaxSpeedAccumulator(windowSeconds: minSeconds);
+    for (var i = 0; i < points.length; i++) {
+      maximum.add(points[i].timestamp, smoothedSpeeds[i]);
     }
-
-    return maxSustained;
+    return maximum.sustained;
   }
 
   String get formattedDuration {
@@ -308,6 +264,8 @@ class TrackStats {
   final double averageSpeed;
   final double averageSpeedTotal;
   final double maxSpeed;
+  final double maxSustainedSpeed;
+  final double maxSmoothedSpeed;
 
   // Bounding box geogràfic
   final double? minLat;
@@ -326,6 +284,8 @@ class TrackStats {
     this.averageSpeed = 0.0,
     this.averageSpeedTotal = 0.0,
     this.maxSpeed = 0.0,
+    this.maxSustainedSpeed = 0.0,
+    this.maxSmoothedSpeed = 0.0,
     this.minLat,
     this.maxLat,
     this.minLon,
@@ -343,6 +303,8 @@ class TrackStats {
     double? averageSpeed,
     double? averageSpeedTotal,
     double? maxSpeed,
+    double? maxSustainedSpeed,
+    double? maxSmoothedSpeed,
     double? minLat,
     double? maxLat,
     double? minLon,
@@ -359,6 +321,8 @@ class TrackStats {
       averageSpeed: averageSpeed ?? this.averageSpeed,
       averageSpeedTotal: averageSpeedTotal ?? this.averageSpeedTotal,
       maxSpeed: maxSpeed ?? this.maxSpeed,
+      maxSustainedSpeed: maxSustainedSpeed ?? this.maxSustainedSpeed,
+      maxSmoothedSpeed: maxSmoothedSpeed ?? this.maxSmoothedSpeed,
       minLat: minLat ?? this.minLat,
       maxLat: maxLat ?? this.maxLat,
       minLon: minLon ?? this.minLon,

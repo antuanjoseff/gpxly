@@ -246,6 +246,10 @@
 "statTimeMoving": "Bewegingstijd",
 "statTimeStopped": "Stilstandtijd",
 "statTimeToWaypoint": "Tijd tot waypoint",
+ "statTimeSinceWaypoint": "Tijd sinds laatste waypoint",
+ "maxSpeedThreshold": "Snelheidsgrens",
+ "maxSpeedThresholdDescription": "Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.",
+ "statDistanceSinceWaypoint": "Afstand sinds laatste waypoint",
 
 "statSpeedCurrent": "Huidige snelheid",
 "statSpeedAverage": "Gemiddelde snelheid",

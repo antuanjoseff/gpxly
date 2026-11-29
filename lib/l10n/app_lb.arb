@@ -246,6 +246,10 @@
 "statTimeMoving": "Beweegungszäit",
 "statTimeStopped": "Stillstandszäit",
 "statTimeToWaypoint": "Zäit bis zum Waypoint",
+ "statTimeSinceWaypoint": "Zäit zanter dem leschte Waypoint",
+ "maxSpeedThreshold": "Vitessegrenz",
+ "maxSpeedThresholdDescription": "Bis zu dëser Grenz muss d'Héchstvitesse 30 Sekonne gehale ginn. Doriwwer gëtt déi geglätt Vitesse benotzt.",
+ "statDistanceSinceWaypoint": "Distanz zanter dem leschte Waypoint",
 
 "statSpeedCurrent": "Aktuell Geschwindegkeet",
 "statSpeedAverage": "Duerchschnëttsgeschwindegkeet",

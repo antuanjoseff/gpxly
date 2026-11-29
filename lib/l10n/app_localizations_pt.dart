@@ -609,6 +609,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statTimeToWaypoint => 'Tempo até ao waypoint';
 
   @override
+  String get statTimeSinceWaypoint => 'Tempo desde o último waypoint';
+
+  @override
+  String get maxSpeedThreshold => 'Limite de velocidade';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Até este limite, a velocidade máxima deve ser mantida durante 30 segundos. Acima, é usada a velocidade suavizada.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Distância desde o último waypoint';
+
+  @override
   String get statSpeedCurrent => 'Velocidade atual';
 
   @override

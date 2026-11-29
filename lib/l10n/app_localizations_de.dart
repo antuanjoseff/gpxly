@@ -609,6 +609,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statTimeToWaypoint => 'Zeit bis zum Wegpunkt';
 
   @override
+  String get statTimeSinceWaypoint => 'Zeit seit dem letzten Wegpunkt';
+
+  @override
+  String get maxSpeedThreshold => 'Geschwindigkeitsgrenze';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Bis zu dieser Grenze muss die Höchstgeschwindigkeit 30 Sekunden gehalten werden. Darüber wird die geglättete Geschwindigkeit verwendet.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Strecke seit dem letzten Wegpunkt';
+
+  @override
   String get statSpeedCurrent => 'Aktuelle Geschwindigkeit';
 
   @override

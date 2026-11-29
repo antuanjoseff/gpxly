@@ -12,6 +12,7 @@ import 'package:strack_rec/notifiers/recording_notifier.dart';
 import 'package:strack_rec/notifiers/waypoint_eta_notifier.dart';
 import 'package:strack_rec/providers/barometer_provider.dart';
 import 'package:strack_rec/screens/stats/notifiers/stats_prefs_notifier.dart';
+import 'package:strack_rec/screens/stats/utils/recorded_waypoint_stats.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 import 'package:strack_rec/widgets/gps_accuracy_bars.dart';
 
@@ -63,6 +64,7 @@ class MapStatsOverlay extends ConsumerWidget {
               ? importedTrack
               : (realTrack.points.isNotEmpty ? realTrack : null));
     final isFollowing = ref.watch(navigationProvider).isFollowing;
+    final waypointStats = ref.watch(recordedWaypointStatsProvider);
     final liveStats = ref.watch(liveFollowStatsProvider);
     final useLive = isFollowing && !isRecording && liveStats.hasData;
     final location = ref.watch(locationProvider);
@@ -107,12 +109,26 @@ class MapStatsOverlay extends ConsumerWidget {
       'dist:0': _MapStat(t.mapStatDistance, _distance(distance)),
       if (remaining != null)
         'dist:1': _MapStat(t.mapStatRemaining, _distance(remaining)),
+      'dist:2': _MapStat(
+        t.statDistanceSinceWaypoint,
+        _distance(
+          waypointStats.distanceMeters == null
+              ? null
+              : waypointStats.distanceMeters! / 1000,
+        ),
+      ),
       'time:0': _MapStat(t.mapStatTime, _duration(duration)),
       'time:1': _MapStat(t.mapStatMoving, _duration(duration - stopped)),
       'time:2': _MapStat(t.mapStatStopped, _duration(stopped)),
       'time:3': _MapStat(
         t.mapStatWaypoint,
         nav.eta == null ? '--:--' : _duration(nav.eta!),
+      ),
+      'time:4': _MapStat(
+        t.statTimeSinceWaypoint,
+        waypointStats.elapsed == null
+            ? '--:--'
+            : _duration(waypointStats.elapsed!),
       ),
       'speed:0': _MapStat(
         t.mapStatSpeed,

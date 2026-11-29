@@ -246,6 +246,10 @@
   "statTimeMoving": "Tid i bevægelse",
   "statTimeStopped": "Stilletid",
   "statTimeToWaypoint": "Tid til waypoint",
+  "statTimeSinceWaypoint": "Tid siden sidste waypoint",
+  "maxSpeedThreshold": "Hastighedsgrænse",
+  "maxSpeedThresholdDescription": "Ved eller under grænsen skal maksimalhastigheden holdes i 30 sekunder. Over grænsen bruges den udjævnede hastighed.",
+  "statDistanceSinceWaypoint": "Distance siden sidste waypoint",
 
   "statSpeedCurrent": "Aktuel hastighed",
   "statSpeedAverage": "Gennemsnitshastighed",

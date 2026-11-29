@@ -2,8 +2,51 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:strack_rec/models/track.dart';
 import 'package:strack_rec/models/user_position.dart';
+import 'package:strack_rec/utils/max_speed.dart';
 
 void main() {
+  group('maximum speed', () {
+    final start = DateTime.utc(2024);
+
+    test('requires 30 seconds at or below the threshold', () {
+      final maximum = MaxSpeedAccumulator();
+      maximum.add(start, 8);
+      maximum.add(start.add(const Duration(seconds: 29)), 10);
+      expect(maximum.maximum(10), 0);
+      maximum.add(start.add(const Duration(seconds: 30)), 10);
+      expect(maximum.maximum(10), 8);
+      maximum.add(start.add(const Duration(seconds: 60)), 10);
+      expect(maximum.maximum(10), 10);
+    });
+
+    test('accepts a smoothed peak above the threshold immediately', () {
+      final maximum = MaxSpeedAccumulator();
+      maximum.add(start, 6);
+      maximum.add(start.add(const Duration(seconds: 5)), 10.1);
+      expect(maximum.maximum(10), 10.1);
+      expect(maximum.maximum(12), 0);
+      maximum.add(start.add(const Duration(seconds: 30)), 7);
+      expect(maximum.maximum(12), 6);
+      expect(maximum.maximum(10), 10.1);
+    });
+
+    test('interpolates the start of an irregular 30-second window', () {
+      final maximum = MaxSpeedAccumulator();
+      maximum.add(start, 4);
+      maximum.add(start.add(const Duration(seconds: 10)), 8);
+      maximum.add(start.add(const Duration(seconds: 35)), 8);
+      expect(maximum.maximum(10), 6);
+    });
+
+    test('invalid samples cannot bridge a sustained window', () {
+      final maximum = MaxSpeedAccumulator();
+      maximum.add(start, 8);
+      maximum.add(start.add(const Duration(seconds: 15)), double.nan);
+      maximum.add(start.add(const Duration(seconds: 30)), 8);
+      expect(maximum.maximum(10), 0);
+    });
+  });
+
   group('speed metrics', () {
     test(
       'five valid samples produce a moving average of the corrected speed',

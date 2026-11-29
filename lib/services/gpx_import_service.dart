@@ -7,9 +7,11 @@ import 'package:strack_rec/models/track.dart';
 import 'package:strack_rec/models/user_position.dart';
 import 'package:strack_rec/models/waypoint.dart';
 import 'package:strack_rec/notifiers/imported_track_notifier.dart';
+import 'package:strack_rec/notifiers/track_settings_notifier.dart';
 import 'package:strack_rec/notifiers/waypoints_imported_notifier.dart';
 import 'package:strack_rec/utils/calculations.dart';
 import 'package:strack_rec/utils/geo_utils.dart';
+import 'package:strack_rec/utils/max_speed.dart';
 
 class GpxImportService {
   static double computeSustainedSpeedKmhAtIndex(
@@ -124,11 +126,10 @@ class GpxImportService {
         .map((entry) => entry.value.copyWith(speed: smoothedSpeeds[entry.key]))
         .toList();
 
-    // Velocitat màxima sostinguda (30s) - més robusta que un pic instantani
-    final double maxSpeed = Track.computeMaxSustainedSpeed(
-      importedPoints,
-      smoothedSpeeds,
-    );
+    final maxSpeed = MaxSpeedAccumulator();
+    for (final point in importedPoints) {
+      maxSpeed.add(point.timestamp, point.speed);
+    }
 
     // Bounds recalculats sobre el track complet importat
     minLat = importedPoints
@@ -193,7 +194,11 @@ class GpxImportService {
         maxElevation: maxEle == -double.infinity ? 0.0 : maxEle,
         minElevation: minEle == double.infinity ? 0.0 : minEle,
         averageSpeed: averageSpeed,
-        maxSpeed: maxSpeed,
+        maxSpeed: maxSpeed.maximum(
+          ref.read(trackSettingsProvider).maxSpeedThresholdKmh,
+        ),
+        maxSustainedSpeed: maxSpeed.sustained,
+        maxSmoothedSpeed: maxSpeed.smoothed,
         minLat: minLat,
         maxLat: maxLat,
         minLon: minLon,

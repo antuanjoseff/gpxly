@@ -69,6 +69,8 @@ class RecordedWaypointsNotifier extends Notifier<List<Waypoint>> {
             "lat": w.lat,
             "lon": w.lon,
             "trackIndex": w.trackIndex,
+            "distanceAtPoint": w.distanceAtPoint,
+            "time": w.time?.toIso8601String(),
           },
         )
         .toList();
@@ -93,6 +95,8 @@ class RecordedWaypointsNotifier extends Notifier<List<Waypoint>> {
             lat: m["lat"],
             lon: m["lon"],
             trackIndex: m["trackIndex"],
+            distanceAtPoint: (m["distanceAtPoint"] as num?)?.toDouble(),
+            time: m["time"] == null ? null : DateTime.parse(m["time"]),
           ),
         )
         .toList();

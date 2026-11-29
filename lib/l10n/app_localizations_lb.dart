@@ -609,6 +609,18 @@ class AppLocalizationsLb extends AppLocalizations {
   String get statTimeToWaypoint => 'Zäit bis zum Waypoint';
 
   @override
+  String get statTimeSinceWaypoint => 'Zäit zanter dem leschte Waypoint';
+
+  @override
+  String get maxSpeedThreshold => 'Vitessegrenz';
+
+  @override
+  String get maxSpeedThresholdDescription => 'Bis zu dëser Grenz muss d\'Héchstvitesse 30 Sekonne gehale ginn. Doriwwer gëtt déi geglätt Vitesse benotzt.';
+
+  @override
+  String get statDistanceSinceWaypoint => 'Distanz zanter dem leschte Waypoint';
+
+  @override
   String get statSpeedCurrent => 'Aktuell Geschwindegkeet';
 
   @override

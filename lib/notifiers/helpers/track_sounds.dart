@@ -35,7 +35,7 @@ class TrackSounds {
 
   Future<void> playOffTrackSound() async {
     try {
-      await _play(AssetSource('sound/off_track.mp3'));
+      await _play(AssetSource('sound/alarm_off_track.mp3'));
     } catch (e) {
       print("Error playing off-track sound: $e");
     }
@@ -43,7 +43,7 @@ class TrackSounds {
 
   Future<void> playBackOnTrackSound() async {
     try {
-      await _play(AssetSource('sound/back_on_track.mp3'));
+      await _play(AssetSource('sound/alarm_back_on_track.mp3'));
     } catch (e) {
       print("Error playing back-on-track sound: $e");
     }
@@ -52,8 +52,8 @@ class TrackSounds {
   Future<void> playReversedTrackSound() async {
     try {
       final fileName = _random.nextInt(2) == 0
-          ? 'sound/five_door_knocks.mp3'
-          : 'sound/metal_hammer.mp3';
+          ? 'sound/alarm_reverse_direction_1.mp3'
+          : 'sound/alarm_reverse_direction_2.mp3';
 
       await _play(AssetSource(fileName));
     } catch (e) {
@@ -64,8 +64,8 @@ class TrackSounds {
   Future<void> playEndTrackSound() async {
     try {
       final fileName = _random.nextInt(2) == 0
-          ? 'sound/fireworks.mp3'
-          : 'sound/fireworks2.mp3';
+          ? 'sound/alarm_track_end_1.mp3'
+          : 'sound/alarm_track_end_2.mp3';
 
       await _play(AssetSource(fileName));
     } catch (e) {
@@ -75,7 +75,7 @@ class TrackSounds {
 
   Future<void> playDistanceAlarm() async {
     try {
-      await _play(AssetSource('sound/sonar_sound.mp3'));
+      await _play(AssetSource('sound/alarm_distance.mp3'));
     } catch (e) {
       print("Error playing distance alarm: $e");
     }
@@ -83,7 +83,7 @@ class TrackSounds {
 
   Future<void> playWaypointAlarm() async {
     try {
-      await _play(AssetSource('sound/success_wpt.mp3'));
+      await _play(AssetSource('sound/alarm_waypoint.mp3'));
     } catch (e) {
       print("Error playing waypoint alarm: $e");
     }
@@ -91,23 +91,31 @@ class TrackSounds {
 
   Future<void> playCotaAlarm() async {
     try {
-      await _play(AssetSource('sound/owl_sound.mp3'));
+      await _play(AssetSource('sound/alarm_elevation_level.mp3'));
     } catch (e) {
       print("Error playing altitude alarm: $e");
     }
   }
 
-  Future<void> playAccumulatedAlarm() async {
+  Future<void> playAccumulatedAscentAlarm() async {
     try {
-      await _play(AssetSource('sound/cardinal_sound.mp3'));
+      await _play(AssetSource('sound/alarm_ascent.mp3'));
     } catch (e) {
-      print("Error playing altitude alarm: $e");
+      print("Error playing accumulated ascent alarm: $e");
+    }
+  }
+
+  Future<void> playAccumulatedDescentAlarm() async {
+    try {
+      await _play(AssetSource('sound/alarm_descent.mp3'));
+    } catch (e) {
+      print("Error playing accumulated descent alarm: $e");
     }
   }
 
   Future<void> playTimeAlarm() async {
     try {
-      await _play(AssetSource('sound/beep_sound.mp3'));
+      await _play(AssetSource('sound/alarm_time.mp3'));
     } catch (e) {
       print("Error playing time alarm: $e");
     }

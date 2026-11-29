@@ -35,9 +35,10 @@ class AlarmEngine {
   // Temps
   DateTime? _lastTimeAlarm;
 
-  final TrackSounds sounds = TrackSounds();
+  final TrackSounds sounds;
 
-  AlarmEngine(this.rootRef);
+  AlarmEngine(this.rootRef, {TrackSounds? sounds})
+    : sounds = sounds ?? TrackSounds();
 
   // ───────────────────────────────────────────────
   // PUBLIC API
@@ -124,7 +125,7 @@ class AlarmEngine {
           _accUp += delta; // Sumem a la pujada
           // ✅ ELIMINAT: _accDown = 0; (Ja no esborrem el passat)
           if (_accUp >= settings.accMeters) {
-            sounds.playAccumulatedAlarm();
+            sounds.playAccumulatedAscentAlarm();
             rootRef
                 .read(alarmSettingsProvider.notifier)
                 .incrementAccAlarmCount();
@@ -134,7 +135,7 @@ class AlarmEngine {
           _accDown += delta.abs(); // Sumem a la baixada
           // ✅ ELIMINAT: _accUp = 0; (Ja no esborrem el passat)
           if (_accDown >= settings.accMeters) {
-            sounds.playAccumulatedAlarm();
+            sounds.playAccumulatedDescentAlarm();
             rootRef
                 .read(alarmSettingsProvider.notifier)
                 .incrementAccAlarmCount();

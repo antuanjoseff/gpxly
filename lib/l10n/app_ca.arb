@@ -246,6 +246,10 @@
   "statTimeMoving": "Temps en moviment",
   "statTimeStopped": "Temps aturat",
   "statTimeToWaypoint": "Temps fins al waypoint",
+  "statTimeSinceWaypoint": "Temps des de l'últim waypoint",
+  "maxSpeedThreshold": "Llindar de velocitat",
+  "maxSpeedThresholdDescription": "Fins a aquest límit, la velocitat màxima ha de mantenir-se 30 segons. Per sobre, s'utilitza la velocitat suavitzada.",
+  "statDistanceSinceWaypoint": "Distància des de l'últim waypoint",
 
   "statSpeedCurrent": "Velocitat actual",
   "statSpeedAverage": "Velocitat mitjana",

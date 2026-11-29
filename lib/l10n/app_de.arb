@@ -246,6 +246,10 @@
 "statTimeMoving": "Bewegungszeit",
 "statTimeStopped": "Stillstandszeit",
 "statTimeToWaypoint": "Zeit bis zum Wegpunkt",
+ "statTimeSinceWaypoint": "Zeit seit dem letzten Wegpunkt",
+ "maxSpeedThreshold": "Geschwindigkeitsgrenze",
+ "maxSpeedThresholdDescription": "Bis zu dieser Grenze muss die Höchstgeschwindigkeit 30 Sekunden gehalten werden. Darüber wird die geglättete Geschwindigkeit verwendet.",
+ "statDistanceSinceWaypoint": "Strecke seit dem letzten Wegpunkt",
 
 "statSpeedCurrent": "Aktuelle Geschwindigkeit",
 "statSpeedAverage": "Durchschnittsgeschwindigkeit",

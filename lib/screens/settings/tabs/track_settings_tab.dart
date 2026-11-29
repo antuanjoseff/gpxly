@@ -153,6 +153,21 @@ class TrackSettingsTab extends ConsumerWidget {
             ),
           ),
 
+          SectionTitle(t.maxSpeedThreshold),
+          SettingsCard(
+            title: t.maxSpeedThreshold,
+            valueText:
+                "${settings.maxSpeedThresholdKmh.toStringAsFixed(0)} km/h",
+            value: settings.maxSpeedThresholdKmh,
+            min: 1,
+            max: 100,
+            divisions: 99,
+            onChanged: (value) => ref
+                .read(trackSettingsProvider.notifier)
+                .setMaxSpeedThreshold(value),
+            extraChild: Text(t.maxSpeedThresholdDescription),
+          ),
+
           const SizedBox(height: 40),
         ],
       ),

@@ -247,6 +247,10 @@
   "statTimeMoving": "Tempo in movimento",
   "statTimeStopped": "Tempo da fermo",
   "statTimeToWaypoint": "Tempo al prossimo waypoint",
+  "statTimeSinceWaypoint": "Tempo dall'ultimo waypoint",
+  "maxSpeedThreshold": "Soglia di velocità",
+  "maxSpeedThresholdDescription": "Fino a questa soglia, la velocità massima deve essere mantenuta per 30 secondi. Oltre si usa la velocità smussata.",
+  "statDistanceSinceWaypoint": "Distanza dall'ultimo waypoint",
 
   "statSpeedCurrent": "Velocità attuale",
   "statSpeedAverage": "Velocità media",

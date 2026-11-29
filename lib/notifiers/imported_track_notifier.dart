@@ -2,7 +2,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strack_rec/models/track.dart';
 import 'package:strack_rec/models/user_position.dart';
+import 'package:strack_rec/notifiers/track_settings_notifier.dart';
 import 'package:strack_rec/utils/geo_utils.dart';
+import 'package:strack_rec/utils/max_speed.dart';
 
 class ImportedTrackNotifier extends Notifier<Track?> {
   // Guardem de forma efímera fins a quin punt hem de dibuixar al mapa
@@ -10,6 +12,22 @@ class ImportedTrackNotifier extends Notifier<Track?> {
 
   @override
   Track? build() {
+    ref.listen<double>(
+      trackSettingsProvider.select((settings) => settings.maxSpeedThresholdKmh),
+      (previous, threshold) {
+        final track = state;
+        if (track == null) return;
+        state = track.copyWith(
+          stats: track.stats.copyWith(
+            maxSpeed: selectMaxSpeed(
+              sustained: track.stats.maxSustainedSpeed,
+              smoothed: track.stats.maxSmoothedSpeed,
+              threshold: threshold,
+            ),
+          ),
+        );
+      },
+    );
     return null;
   }
 

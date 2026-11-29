@@ -182,7 +182,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           onPlaySound: () => ref
                               .read(alarmEngineProvider)
                               .sounds
-                              .playAccumulatedAlarm(),
+                              .playAccumulatedAscentAlarm(),
                         ),
                       ),
 

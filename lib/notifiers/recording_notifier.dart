@@ -9,9 +9,10 @@ import 'package:strack_rec/models/user_position.dart';
 import 'package:strack_rec/notifiers/elevation_range_notifier.dart';
 import 'package:strack_rec/notifiers/location_notifier.dart'; // Bloc 1 [INDEX]
 import 'package:strack_rec/notifiers/timer_notifier.dart';
-import 'package:strack_rec/notifiers/helpers/thresholds.dart';
+import 'package:strack_rec/notifiers/track_settings_notifier.dart';
 import 'package:strack_rec/services/altitude_logger.dart';
 import 'package:strack_rec/utils/calculations.dart';
+import 'package:strack_rec/utils/max_speed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RecordingNotifier extends Notifier<Track> {
@@ -30,6 +31,7 @@ class RecordingNotifier extends Notifier<Track> {
   final IncrementalElevationGain _elevationGain = IncrementalElevationGain();
   DateTime? _lastAutoSaveAt;
   Future<void>? _saveInFlight;
+  MaxSpeedAccumulator _maxSpeed = MaxSpeedAccumulator();
 
   Duration get stoppedDuration {
     if (_isStopped && _stopStart != null) {
@@ -43,6 +45,14 @@ class RecordingNotifier extends Notifier<Track> {
     ref.onDispose(() {
       _gpsTimeoutTimer?.cancel();
     });
+    ref.listen<double>(
+      trackSettingsProvider.select((settings) => settings.maxSpeedThresholdKmh),
+      (previous, threshold) {
+        state = state.copyWith(
+          stats: state.stats.copyWith(maxSpeed: _maxSpeed.maximum(threshold)),
+        );
+      },
+    );
 
     // 🔗 DATA PIPELINING: Escoltem de fons el proveïdor de GPS natiu [INDEX]
     ref.listen<UserPosition?>(locationProvider, (previous, next) {
@@ -88,7 +98,6 @@ class RecordingNotifier extends Notifier<Track> {
     double newDescent = state.stats.descent;
     double newMax = state.stats.maxElevation;
     double newMin = state.stats.minElevation;
-    double newMaxSpeed = state.stats.maxSpeed;
 
     double calculatedDistanceAtPoint = newDistance;
     double currentSpeedKmh = 0.0;
@@ -146,22 +155,7 @@ class RecordingNotifier extends Notifier<Track> {
       speed: currentSpeedKmh,
     );
 
-    final recentPoints =
-        state.points.reversed
-            .takeWhile(
-              (point) =>
-                  newPoint.timestamp.difference(point.timestamp).inSeconds <=
-                  TrackThresholds.maxSustainedSpeedWindowSeconds,
-            )
-            .toList()
-            .reversed
-            .toList()
-          ..add(userPositionWithDistance);
-    final sustainedSpeed = Track.computeMaxSustainedSpeed(
-      recentPoints,
-      recentPoints.map((point) => point.speed).toList(),
-    );
-    if (sustainedSpeed > newMaxSpeed) newMaxSpeed = sustainedSpeed;
+    _maxSpeed.add(newPoint.timestamp, currentSpeedKmh);
 
     final gain = _elevationGain.add(newPoint.altitude);
     newAscent = gain.ascent;
@@ -203,7 +197,11 @@ class RecordingNotifier extends Notifier<Track> {
       duration: totalDuration,
       averageSpeed: newAvgSpeed,
       averageSpeedTotal: newAvgSpeedTotal,
-      maxSpeed: newMaxSpeed,
+      maxSpeed: _maxSpeed.maximum(
+        ref.read(trackSettingsProvider).maxSpeedThresholdKmh,
+      ),
+      maxSustainedSpeed: _maxSpeed.sustained,
+      maxSmoothedSpeed: _maxSpeed.smoothed,
     );
 
     state = state.copyWith(
@@ -312,6 +310,11 @@ class RecordingNotifier extends Notifier<Track> {
           duration: recuperadaDuration,
           stoppedDuration: recuperadaStopped,
           distance: data['distance'] ?? 0.0,
+          maxSpeed: _maxSpeed.maximum(
+            ref.read(trackSettingsProvider).maxSpeedThresholdKmh,
+          ),
+          maxSustainedSpeed: _maxSpeed.sustained,
+          maxSmoothedSpeed: _maxSpeed.smoothed,
           ascent: data['ascent'] ?? 0.0,
           descent: data['descent'] ?? 0.0,
           maxElevation: alts.isEmpty
@@ -474,6 +477,7 @@ class RecordingNotifier extends Notifier<Track> {
   }
 
   void _resetIncrementalState() {
+    _maxSpeed = MaxSpeedAccumulator();
     _recentSpeedSamples.clear();
     _speedSum = 0.0;
     _speedCount = 0;
@@ -486,6 +490,7 @@ class RecordingNotifier extends Notifier<Track> {
   void _rebuildIncrementalState(List<UserPosition> points) {
     _resetIncrementalState();
     for (final point in points) {
+      _maxSpeed.add(point.timestamp, point.speed);
       _elevationGain.add(point.altitude);
       _speedSum += point.speed;
       _speedCount += 1;

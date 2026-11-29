@@ -247,6 +247,10 @@
   "statTimeMoving": "Tiempo en movimiento",
   "statTimeStopped": "Tiempo detenido",
   "statTimeToWaypoint": "Tiempo hasta el siguiente waypoint",
+  "statTimeSinceWaypoint": "Tiempo desde el último waypoint",
+  "maxSpeedThreshold": "Umbral de velocidad",
+  "maxSpeedThresholdDescription": "Hasta este límite, la velocidad máxima debe mantenerse 30 segundos. Por encima, se utiliza la velocidad suavizada.",
+  "statDistanceSinceWaypoint": "Distancia desde el último waypoint",
 
   "statSpeedCurrent": "Velocidad actual",
   "statSpeedAverage": "Velocidad media",

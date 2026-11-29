@@ -1300,6 +1300,30 @@ abstract class AppLocalizations {
   /// **'Time to next waypoint'**
   String get statTimeToWaypoint;
 
+  /// No description provided for @statTimeSinceWaypoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time since last waypoint'**
+  String get statTimeSinceWaypoint;
+
+  /// No description provided for @maxSpeedThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed threshold'**
+  String get maxSpeedThreshold;
+
+  /// No description provided for @maxSpeedThresholdDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'At or below this limit, maximum speed must be sustained for 30 seconds. Above it, the smoothed speed is used.'**
+  String get maxSpeedThresholdDescription;
+
+  /// No description provided for @statDistanceSinceWaypoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance since last waypoint'**
+  String get statDistanceSinceWaypoint;
+
   /// No description provided for @statSpeedCurrent.
   ///
   /// In en, this message translates to:

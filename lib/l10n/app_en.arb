@@ -248,6 +248,10 @@
   "statTimeMoving": "Moving time",
   "statTimeStopped": "Stopped time",
   "statTimeToWaypoint": "Time to next waypoint",
+  "statTimeSinceWaypoint": "Time since last waypoint",
+  "maxSpeedThreshold": "Speed threshold",
+  "maxSpeedThresholdDescription": "At or below this limit, maximum speed must be sustained for 30 seconds. Above it, the smoothed speed is used.",
+  "statDistanceSinceWaypoint": "Distance since last waypoint",
 
   "statSpeedCurrent": "Current speed",
   "statSpeedAverage": "Average speed",
