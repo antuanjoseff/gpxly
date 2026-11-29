@@ -59,6 +59,7 @@ class MapAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final anyAlarmActive =
         alarms.distanceEnabled ||
         alarms.accEnabled ||
+        alarms.accDownEnabled ||
         alarms.cotaEnabled ||
         alarms.timeEnabled;
 

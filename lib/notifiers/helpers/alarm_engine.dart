@@ -115,37 +115,34 @@ class AlarmEngine {
       _smoothedAlt = (_smoothedAlt * (1 - alpha)) + (currentAlt * alpha);
     }
 
-    // 1️⃣ LÒGICA: DESNIVELL ACUMULAT (Corregit: independent i sense llindar alt)
-    if (settings.accEnabled && settings.accMeters > 0) {
-      double delta = _smoothedAlt - altAnterior;
+    // 1️⃣ LÒGICA: DESNIVELL ACUMULAT (pujada i baixada independents)
+    final double delta = _smoothedAlt - altAnterior;
 
-      // Llindar molt baix (0.05) perquè el filtre alpha ja neteja el soroll
-      if (delta.abs() > 0.05) {
-        if (delta > 0) {
-          _accUp += delta; // Sumem a la pujada
-          // ✅ ELIMINAT: _accDown = 0; (Ja no esborrem el passat)
-          if (_accUp >= settings.accMeters) {
-            sounds.playAccumulatedAscentAlarm();
-            rootRef
-                .read(alarmSettingsProvider.notifier)
-                .incrementAccAlarmCount();
-            _accUp = 0;
-          }
-        } else {
-          _accDown += delta.abs(); // Sumem a la baixada
-          // ✅ ELIMINAT: _accUp = 0; (Ja no esborrem el passat)
-          if (_accDown >= settings.accMeters) {
-            sounds.playAccumulatedDescentAlarm();
-            rootRef
-                .read(alarmSettingsProvider.notifier)
-                .incrementAccAlarmCount();
-            _accDown = 0;
-          }
+    if (settings.accEnabled && settings.accMeters > 0) {
+      if (delta > 0.05) {
+        _accUp += delta;
+        if (_accUp >= settings.accMeters) {
+          sounds.playAccumulatedAscentAlarm();
+          rootRef.read(alarmSettingsProvider.notifier).incrementAccAlarmCount();
+          _accUp = 0;
         }
       }
     } else {
-      // Si l'alarma s'apaga des de la pantalla, netegem els comptadors
       _accUp = 0;
+    }
+
+    if (settings.accDownEnabled && settings.accDownMeters > 0) {
+      if (delta < -0.05) {
+        _accDown += delta.abs();
+        if (_accDown >= settings.accDownMeters) {
+          sounds.playAccumulatedDescentAlarm();
+          rootRef
+              .read(alarmSettingsProvider.notifier)
+              .incrementAccDownAlarmCount();
+          _accDown = 0;
+        }
+      }
+    } else {
       _accDown = 0;
     }
 
@@ -208,7 +205,8 @@ class AlarmEngine {
     double distP = (s.distanceMeters > 0)
         ? (_distanceAccumulated / s.distanceMeters)
         : 0;
-    double accP = (s.accMeters > 0) ? (max(_accUp, _accDown) / s.accMeters) : 0;
+    double accP = (s.accMeters > 0) ? (_accUp / s.accMeters) : 0;
+    double accDownP = (s.accDownMeters > 0) ? (_accDown / s.accDownMeters) : 0;
     double cotaP = (s.cotaMeters > 0)
         ? ((_smoothedAlt % s.cotaMeters) / s.cotaMeters)
         : 0;
@@ -227,6 +225,7 @@ class AlarmEngine {
       AlarmProgress(
         distance: distP.clamp(0.0, 1.0),
         accProgress: accP.clamp(0.0, 1.0),
+        accDownProgress: accDownP.clamp(0.0, 1.0),
         cotaProgress: cotaP.clamp(0.0, 1.0),
         time: timeP.clamp(0.0, 1.0),
       ),

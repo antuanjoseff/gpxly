@@ -27,13 +27,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get exitWarning => 'Druk nogmaals op Terug om af te sluiten';
 
   @override
-  String get exitWhileRecording => 'Beëindig eerst de opname voordat je de app verlaat';
+  String get exitWhileRecording =>
+      'Beëindig eerst de opname voordat je de app verlaat';
 
   @override
-  String get exitWhileFollowing => 'Beëindig eerst de navigatie voordat je de app verlaat';
+  String get exitWhileFollowing =>
+      'Beëindig eerst de navigatie voordat je de app verlaat';
 
   @override
-  String get exitWhileRecordingAndFollowing => 'Beëindig eerst de opname en de navigatie voordat je de app verlaat';
+  String get exitWhileRecordingAndFollowing =>
+      'Beëindig eerst de opname en de navigatie voordat je de app verlaat';
 
   @override
   String get longPressToFinish => 'Houd ingedrukt om de opname te beëindigen';
@@ -60,7 +63,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get recoverTrackTitle => 'Openstaande route';
 
   @override
-  String get recoverTrackMessage => 'Er is een opname gevonden die niet correct werd afgesloten. Wil je deze hervatten of een nieuwe starten?';
+  String get recoverTrackMessage =>
+      'Er is een opname gevonden die niet correct werd afgesloten. Wil je deze hervatten of een nieuwe starten?';
 
   @override
   String get discard => 'VERWIJDEREN';
@@ -81,7 +85,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importGpxTitle => 'GPX importeren';
 
   @override
-  String get importGpxMessage => 'Je hebt al een actieve route of geladen gegevens. Wil je deze vervangen door het GPX-bestand?';
+  String get importGpxMessage =>
+      'Je hebt al een actieve route of geladen gegevens. Wil je deze vervangen door het GPX-bestand?';
 
   @override
   String get import => 'IMPORTEREN';
@@ -90,7 +95,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get viewModeTitle => 'Weergavemodus';
 
   @override
-  String get viewModeMessage => 'Wil je naar de weergavemodus gaan? Er worden geen nieuwe punten toegevoegd en de opname wordt uitgeschakeld.';
+  String get viewModeMessage =>
+      'Wil je naar de weergavemodus gaan? Er worden geen nieuwe punten toegevoegd en de opname wordt uitgeschakeld.';
 
   @override
   String get no => 'NEE';
@@ -108,7 +114,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get locationPermissionTitle => 'Locatietoestemming';
 
   @override
-  String get locationPermissionMessage => 'De app heeft geen toestemming om toegang te krijgen tot je locatie. Wil je de instellingen openen om toestemming te geven?';
+  String get locationPermissionMessage =>
+      'De app heeft geen toestemming om toegang te krijgen tot je locatie. Wil je de instellingen openen om toestemming te geven?';
 
   @override
   String get offTrack => 'Je wijkt af van de route';
@@ -141,7 +148,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gpsDiagnosticMode => 'GPS-diagnosemodus';
 
   @override
-  String get gpsDiagnosticDescription => 'Registreert gedetailleerde telemetrie. Dit kan het batterijverbruik verhogen.';
+  String get gpsDiagnosticDescription =>
+      'Registreert gedetailleerde telemetrie. Dit kan het batterijverbruik verhogen.';
 
   @override
   String get gpxIncludeExtraData => 'Extra gegevens opnemen in het GPX-bestand';
@@ -318,7 +326,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pendingChangesTitle => 'Niet-toegepaste wijzigingen';
 
   @override
-  String get pendingChangesMessage => 'Je hebt wijzigingen aangebracht die nog niet zijn toegepast. Wil je deze toepassen voordat je teruggaat naar de kaart?';
+  String get pendingChangesMessage =>
+      'Je hebt wijzigingen aangebracht die nog niet zijn toegepast. Wil je deze toepassen voordat je teruggaat naar de kaart?';
 
   @override
   String get settingsApplied => 'Instellingen toegepast!';
@@ -342,7 +351,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get reverseTrackTitle => 'Omgekeerde richting';
 
   @override
-  String get reverseTrackMessage => 'Het lijkt erop dat je de track in de tegenovergestelde richting volgt. Wil je deze omkeren om de navigatie te verbeteren?';
+  String get reverseTrackMessage =>
+      'Het lijkt erop dat je de track in de tegenovergestelde richting volgt. Wil je deze omkeren om de navigatie te verbeteren?';
 
   @override
   String get reverseTrackConfirm => 'Ja, omkeren';
@@ -393,7 +403,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get stopFollowingTitle => 'Navigatie stoppen';
 
   @override
-  String get stopFollowingMessage => 'Wil je de navigatie stoppen? De route wordt van de kaart verwijderd.';
+  String get stopFollowingMessage =>
+      'Wil je de navigatie stoppen? De route wordt van de kaart verwijderd.';
 
   @override
   String get stopFollowingConfirm => 'ROUTE STOPPEN';
@@ -423,7 +434,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deleteTrackTitle => 'Track verwijderen';
 
   @override
-  String get deleteTrackMessage => 'Weet je zeker dat je deze route wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.';
+  String get deleteTrackMessage =>
+      'Weet je zeker dat je deze route wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.';
 
   @override
   String get deleteTrackConfirm => 'VERWIJDEREN';
@@ -450,7 +462,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gpsOptimizationTitle => 'GPS-optimalisatie';
 
   @override
-  String get gpsOptimizationMessage => 'Voor nauwkeurige navigatie moet de modus voor hoge nauwkeurigheid worden geactiveerd. Dit kan het batterijverbruik verhogen.';
+  String get gpsOptimizationMessage =>
+      'Voor nauwkeurige navigatie moet de modus voor hoge nauwkeurigheid worden geactiveerd. Dit kan het batterijverbruik verhogen.';
 
   @override
   String get confirm => 'BEVESTIGEN';
@@ -462,19 +475,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get understood => 'BEGREPEN';
 
   @override
-  String get permissionNeededMessage => 'Deze app vereist dat je de optie \'Altijd toestaan\' selecteert om locatiegegevens te kunnen verzamelen terwijl de app actief is. Hierdoor kunnen je routes in realtime worden opgenomen en gevolgd, zelfs wanneer de app is geminimaliseerd of op de achtergrond draait.';
+  String get permissionNeededMessage =>
+      'Deze app vereist dat je de optie \'Altijd toestaan\' selecteert om locatiegegevens te kunnen verzamelen terwijl de app actief is. Hierdoor kunnen je routes in realtime worden opgenomen en gevolgd, zelfs wanneer de app is geminimaliseerd of op de achtergrond draait.';
 
   @override
-  String get notificationPermissionMessage => 'Deze app gebruikt een voorgrondservice om continue GPS-navigatie te garanderen tijdens het opnemen van je route. Er wordt een permanente melding weergegeven om je te informeren dat de app actief locatiegegevens verzamelt en om te voorkomen dat het systeem je route onderbreekt.';
+  String get notificationPermissionMessage =>
+      'Deze app gebruikt een voorgrondservice om continue GPS-navigatie te garanderen tijdens het opnemen van je route. Er wordt een permanente melding weergegeven om je te informeren dat de app actief locatiegegevens verzamelt en om te voorkomen dat het systeem je route onderbreekt.';
 
   @override
-  String get gpxErrorInvalidExtension => 'Het geselecteerde bestand is geen GPX-bestand';
+  String get gpxErrorInvalidExtension =>
+      'Het geselecteerde bestand is geen GPX-bestand';
 
   @override
   String get gpxErrorRead => 'Het GPX-bestand kon niet worden gelezen';
 
   @override
-  String get gpxErrorInvalidXml => 'Het bestand lijkt geen geldige GPX-XML te zijn';
+  String get gpxErrorInvalidXml =>
+      'Het bestand lijkt geen geldige GPX-XML te zijn';
 
   @override
   String get gpxErrorNoGpxTag => 'Het bestand bevat geen GPX-gegevens';
@@ -515,10 +532,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alarmsVolume => 'Alarmvolume';
 
   @override
-  String get gpsAutoConfigInfo => 'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
+  String get gpsAutoConfigInfo =>
+      'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
 
   @override
-  String get gpsLockedMessage => 'Instellingen vergrendeld: navigatie of alarm actief';
+  String get gpsLockedMessage =>
+      'Instellingen vergrendeld: navigatie of alarm actief';
 
   @override
   String get reasonAlarm => 'Alarm actief';
@@ -542,7 +561,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currentGpsAccuracy => 'Huidige GPS-nauwkeurigheid';
 
   @override
-  String get insufficientCoverage => 'Onvoldoende dekking om goed te kalibreren.';
+  String get insufficientCoverage =>
+      'Onvoldoende dekking om goed te kalibreren.';
 
   @override
   String get waitingValidAltitude => 'Wachten op een geldig hoogtesignaal...';
@@ -557,7 +577,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get howOften => 'Hoe vaak?';
 
   @override
-  String get barometerExplanation => 'De barometer wordt automatisch opnieuw gekalibreerd zodra deze tijd is verstreken, zolang de GPS-dekking goed is.';
+  String get barometerExplanation =>
+      'De barometer wordt automatisch opnieuw gekalibreerd zodra deze tijd is verstreken, zolang de GPS-dekking goed is.';
 
   @override
   String get statDetailRecordingData => 'Opnamegegevens';
@@ -615,7 +636,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maxSpeedThreshold => 'Snelheidsgrens';
 
   @override
-  String get maxSpeedThresholdDescription => 'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
+  String get maxSpeedThresholdDescription =>
+      'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
 
   @override
   String get statDistanceSinceWaypoint => 'Afstand sinds laatste waypoint';
@@ -657,7 +679,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get satelliteGeometryMode => 'Geometrieën';
 
   @override
-  String get satelliteSearching => 'Satellieten zoeken... Zorg ervoor dat GPS buiten is ingeschakeld.';
+  String get satelliteSearching =>
+      'Satellieten zoeken... Zorg ervoor dat GPS buiten is ingeschakeld.';
 
   @override
   String get satelliteNoVisible => 'Geen zichtbare satellieten';
@@ -699,7 +722,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deleteWaypointTitle => 'Waypoint verwijderen?';
 
   @override
-  String get deleteWaypointMessage => 'Weet je zeker dat je dit interessepunt definitief wilt verwijderen?';
+  String get deleteWaypointMessage =>
+      'Weet je zeker dat je dit interessepunt definitief wilt verwijderen?';
 
   @override
   String get deleteConfirm => 'VERWIJDEREN';
@@ -744,7 +768,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get demManagerTitle => 'DEM-tegelbeheer';
 
   @override
-  String get demManagerDesc => 'Strack Rec downloadt de hoogte automatisch wanneer er dekking beschikbaar is. Zoom in op de kaart om handmatig maximaal 8 gebieden van 0,2° op te slaan voor offline gebruik.';
+  String get demManagerDesc =>
+      'Strack Rec downloadt de hoogte automatisch wanneer er dekking beschikbaar is. Zoom in op de kaart om handmatig maximaal 8 gebieden van 0,2° op te slaan voor offline gebruik.';
 
   @override
   String get demCellDownloaded => 'Tegel lokaal gedownload';
@@ -756,13 +781,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get demDeleteConfirm => 'Wil je deze tegel van de schijf verwijderen?';
 
   @override
-  String get demLimitReached => 'Limiet bereikt. Verwijder een oude tegel om een nieuwe te downloaden.';
+  String get demLimitReached =>
+      'Limiet bereikt. Verwijder een oude tegel om een nieuwe te downloaden.';
 
   @override
   String get offlineTab => 'Offline';
 
   @override
-  String get offlineTapRegion => 'Tap inside the rectangle to download the map of Catalonia for offline use.';
+  String get offlineTapRegion =>
+      'Tap inside the rectangle to download the map of Catalonia for offline use.';
 
   @override
   String offlineTapRegionInfo(String name, String size) {
@@ -773,7 +800,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineDownloadTitle => 'Offline map';
 
   @override
-  String get offlineDownloadConfirm => 'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
+  String get offlineDownloadConfirm =>
+      'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
 
   @override
   String get offlineDownloadDone => 'Map downloaded successfully';
@@ -791,7 +819,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineDelete => 'Verwijderen';
 
   @override
-  String get offlineUseAllDownloaded => 'Use downloaded maps as offline cartography';
+  String get offlineUseAllDownloaded =>
+      'Use downloaded maps as offline cartography';
 
   @override
   String get offlineModeLabel => 'Offlinemodus';
@@ -800,7 +829,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onlineLabel => 'Online';
 
   @override
-  String get offlineEnableAfterDownload => 'Wil je de offlinemodus nu inschakelen om de gedownloade kaart te gebruiken?';
+  String get offlineEnableAfterDownload =>
+      'Wil je de offlinemodus nu inschakelen om de gedownloade kaart te gebruiken?';
 
   @override
   String get offlineActivate => 'Inschakelen';
@@ -833,7 +863,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineDownloadInProgress => 'Er is een download bezig';
 
   @override
-  String get offlineExitCancelConfirm => 'Er is een kaartdownload bezig.\n\nAls je nu weggaat, wordt de download geannuleerd. Wil je annuleren en afsluiten?';
+  String get offlineExitCancelConfirm =>
+      'Er is een kaartdownload bezig.\n\nAls je nu weggaat, wordt de download geannuleerd. Wil je annuleren en afsluiten?';
 
   @override
   String get offlineKeepDownloading => 'Verder downloaden';
@@ -845,10 +876,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineRegionAlreadyGenerated => 'Dit gebied is al gegenereerd';
 
   @override
-  String get offlineRegionsLoadFailed => 'De beschikbare gebieden konden niet worden geladen';
+  String get offlineRegionsLoadFailed =>
+      'De beschikbare gebieden konden niet worden geladen';
 
   @override
-  String get offlineRegionUnavailable => 'Dit gebied kan niet worden gegenereerd';
+  String get offlineRegionUnavailable =>
+      'Dit gebied kan niet worden gegenereerd';
 
   @override
   String get offlineRequestFailed => 'Het verzoek kon niet worden verzonden';
@@ -865,10 +898,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineDownloadedRegionHint => 'Gedownload: tik om te verwijderen';
 
   @override
-  String get offlineEnableHint => 'Download een gebied om de offlinemodus in te schakelen';
+  String get offlineEnableHint =>
+      'Download een gebied om de offlinemodus in te schakelen';
 
   @override
-  String get offlineLongPressHint => 'Houd een leeg gebied ingedrukt om een kaart aan te vragen';
+  String get offlineLongPressHint =>
+      'Houd een leeg gebied ingedrukt om een kaart aan te vragen';
 
   @override
   String offlineRequestConfirm(String regionName) {
@@ -879,7 +914,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get offlineContinue => 'Doorgaan';
 
   @override
-  String get offlineEmailRequestHint => 'Voer je e-mailadres in om de link te ontvangen.';
+  String get offlineEmailRequestHint =>
+      'Voer je e-mailadres in om de link te ontvangen.';
 
   @override
   String get offlineEmailLabel => 'E-mailadres';
@@ -971,7 +1007,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gpsDisabledAppBar => 'GEEN GPS';
 
   @override
-  String get recoverTrackDialogBody => 'Er zijn gegevens van een eerder niet-opgeslagen route gevonden. Wil je deze herstellen of liever helemaal opnieuw beginnen?';
+  String get recoverTrackDialogBody =>
+      'Er zijn gegevens van een eerder niet-opgeslagen route gevonden. Wil je deze herstellen of liever helemaal opnieuw beginnen?';
 
   @override
   String get waypointNoGps => 'Wachten op GPS-signaal...';
@@ -992,7 +1029,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deleteCurrentTrackTitle => 'Gegevens verwijderen?';
 
   @override
-  String get deleteCurrentTrackMessage => 'Wil je de huidige trackgegevens verwijderen?';
+  String get deleteCurrentTrackMessage =>
+      'Wil je de huidige trackgegevens verwijderen?';
 
   @override
   String get deleteCurrentTrackKeep => 'BEWAREN';
@@ -1000,7 +1038,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
 /// The translations for Dutch Flemish, as used in Belgium (`nl_BE`).
 class AppLocalizationsNlBe extends AppLocalizationsNl {
-  AppLocalizationsNlBe(): super('nl_BE');
+  AppLocalizationsNlBe() : super('nl_BE');
 
   @override
   String get appTitle => 'STRec';
@@ -1021,13 +1059,16 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get exitWarning => 'Druk nogmaals op Terug om af te sluiten';
 
   @override
-  String get exitWhileRecording => 'Beëindig eerst de opname voordat je de app verlaat';
+  String get exitWhileRecording =>
+      'Beëindig eerst de opname voordat je de app verlaat';
 
   @override
-  String get exitWhileFollowing => 'Beëindig eerst de navigatie voordat je de app verlaat';
+  String get exitWhileFollowing =>
+      'Beëindig eerst de navigatie voordat je de app verlaat';
 
   @override
-  String get exitWhileRecordingAndFollowing => 'Beëindig eerst de opname en de navigatie voordat je de app verlaat';
+  String get exitWhileRecordingAndFollowing =>
+      'Beëindig eerst de opname en de navigatie voordat je de app verlaat';
 
   @override
   String get longPressToFinish => 'Houd ingedrukt om de opname te beëindigen';
@@ -1054,7 +1095,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get recoverTrackTitle => 'Openstaande route';
 
   @override
-  String get recoverTrackMessage => 'Er is een opname gevonden die niet correct werd afgesloten. Wil je deze hervatten of een nieuwe starten?';
+  String get recoverTrackMessage =>
+      'Er is een opname gevonden die niet correct werd afgesloten. Wil je deze hervatten of een nieuwe starten?';
 
   @override
   String get discard => 'VERWIJDEREN';
@@ -1075,7 +1117,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get importGpxTitle => 'GPX importeren';
 
   @override
-  String get importGpxMessage => 'Je hebt al een actieve route of geladen gegevens. Wil je deze vervangen door het GPX-bestand?';
+  String get importGpxMessage =>
+      'Je hebt al een actieve route of geladen gegevens. Wil je deze vervangen door het GPX-bestand?';
 
   @override
   String get import => 'IMPORTEREN';
@@ -1084,7 +1127,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get viewModeTitle => 'Weergavemodus';
 
   @override
-  String get viewModeMessage => 'Wil je naar de weergavemodus gaan? Er worden geen nieuwe punten toegevoegd en de opname wordt uitgeschakeld.';
+  String get viewModeMessage =>
+      'Wil je naar de weergavemodus gaan? Er worden geen nieuwe punten toegevoegd en de opname wordt uitgeschakeld.';
 
   @override
   String get no => 'NEE';
@@ -1102,7 +1146,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get locationPermissionTitle => 'Locatietoestemming';
 
   @override
-  String get locationPermissionMessage => 'De app heeft geen toestemming om toegang te krijgen tot je locatie. Wil je de instellingen openen om toestemming te geven?';
+  String get locationPermissionMessage =>
+      'De app heeft geen toestemming om toegang te krijgen tot je locatie. Wil je de instellingen openen om toestemming te geven?';
 
   @override
   String get offTrack => 'Je wijkt af van de route';
@@ -1135,7 +1180,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get gpsDiagnosticMode => 'GPS-diagnosemodus';
 
   @override
-  String get gpsDiagnosticDescription => 'Registreert gedetailleerde telemetrie. Dit kan het batterijverbruik verhogen.';
+  String get gpsDiagnosticDescription =>
+      'Registreert gedetailleerde telemetrie. Dit kan het batterijverbruik verhogen.';
 
   @override
   String get gpxIncludeExtraData => 'Extra gegevens opnemen in het GPX-bestand';
@@ -1312,7 +1358,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get pendingChangesTitle => 'Niet-toegepaste wijzigingen';
 
   @override
-  String get pendingChangesMessage => 'Je hebt wijzigingen aangebracht die nog niet zijn toegepast. Wil je deze toepassen voordat je teruggaat naar de kaart?';
+  String get pendingChangesMessage =>
+      'Je hebt wijzigingen aangebracht die nog niet zijn toegepast. Wil je deze toepassen voordat je teruggaat naar de kaart?';
 
   @override
   String get settingsApplied => 'Instellingen toegepast!';
@@ -1336,7 +1383,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get reverseTrackTitle => 'Omgekeerde richting';
 
   @override
-  String get reverseTrackMessage => 'Het lijkt erop dat je de track in de tegenovergestelde richting volgt. Wil je deze omkeren om de navigatie te verbeteren?';
+  String get reverseTrackMessage =>
+      'Het lijkt erop dat je de track in de tegenovergestelde richting volgt. Wil je deze omkeren om de navigatie te verbeteren?';
 
   @override
   String get reverseTrackConfirm => 'Ja, omkeren';
@@ -1387,7 +1435,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get stopFollowingTitle => 'Navigatie stoppen';
 
   @override
-  String get stopFollowingMessage => 'Wil je de navigatie stoppen? De route wordt van de kaart verwijderd.';
+  String get stopFollowingMessage =>
+      'Wil je de navigatie stoppen? De route wordt van de kaart verwijderd.';
 
   @override
   String get stopFollowingConfirm => 'ROUTE STOPPEN';
@@ -1417,7 +1466,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get deleteTrackTitle => 'Track verwijderen';
 
   @override
-  String get deleteTrackMessage => 'Weet je zeker dat je deze route wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.';
+  String get deleteTrackMessage =>
+      'Weet je zeker dat je deze route wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.';
 
   @override
   String get deleteTrackConfirm => 'VERWIJDEREN';
@@ -1444,7 +1494,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get gpsOptimizationTitle => 'GPS-optimalisatie';
 
   @override
-  String get gpsOptimizationMessage => 'Voor nauwkeurige navigatie moet de modus voor hoge nauwkeurigheid worden geactiveerd. Dit kan het batterijverbruik verhogen.';
+  String get gpsOptimizationMessage =>
+      'Voor nauwkeurige navigatie moet de modus voor hoge nauwkeurigheid worden geactiveerd. Dit kan het batterijverbruik verhogen.';
 
   @override
   String get confirm => 'BEVESTIGEN';
@@ -1456,19 +1507,23 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get understood => 'BEGREPEN';
 
   @override
-  String get permissionNeededMessage => 'Deze app vereist dat je de optie \'Altijd toestaan\' selecteert om locatiegegevens te kunnen verzamelen terwijl de app actief is. Hierdoor kunnen je routes in realtime worden opgenomen en gevolgd, zelfs wanneer de app is geminimaliseerd of op de achtergrond draait.';
+  String get permissionNeededMessage =>
+      'Deze app vereist dat je de optie \'Altijd toestaan\' selecteert om locatiegegevens te kunnen verzamelen terwijl de app actief is. Hierdoor kunnen je routes in realtime worden opgenomen en gevolgd, zelfs wanneer de app is geminimaliseerd of op de achtergrond draait.';
 
   @override
-  String get notificationPermissionMessage => 'Deze app gebruikt een voorgrondservice om continue GPS-navigatie te garanderen tijdens het opnemen van je route. Er wordt een permanente melding weergegeven om je te informeren dat de app actief locatiegegevens verzamelt en om te voorkomen dat het systeem je route onderbreekt.';
+  String get notificationPermissionMessage =>
+      'Deze app gebruikt een voorgrondservice om continue GPS-navigatie te garanderen tijdens het opnemen van je route. Er wordt een permanente melding weergegeven om je te informeren dat de app actief locatiegegevens verzamelt en om te voorkomen dat het systeem je route onderbreekt.';
 
   @override
-  String get gpxErrorInvalidExtension => 'Het geselecteerde bestand is geen GPX-bestand';
+  String get gpxErrorInvalidExtension =>
+      'Het geselecteerde bestand is geen GPX-bestand';
 
   @override
   String get gpxErrorRead => 'Het GPX-bestand kon niet worden gelezen';
 
   @override
-  String get gpxErrorInvalidXml => 'Het bestand lijkt geen geldige GPX-XML te zijn';
+  String get gpxErrorInvalidXml =>
+      'Het bestand lijkt geen geldige GPX-XML te zijn';
 
   @override
   String get gpxErrorNoGpxTag => 'Het bestand bevat geen GPX-gegevens';
@@ -1509,10 +1564,12 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get alarmsVolume => 'Alarmvolume';
 
   @override
-  String get gpsAutoConfigInfo => 'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
+  String get gpsAutoConfigInfo =>
+      'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
 
   @override
-  String get gpsLockedMessage => 'Instellingen vergrendeld: navigatie of alarm actief';
+  String get gpsLockedMessage =>
+      'Instellingen vergrendeld: navigatie of alarm actief';
 
   @override
   String get reasonAlarm => 'Alarm actief';
@@ -1536,7 +1593,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get currentGpsAccuracy => 'Huidige GPS-nauwkeurigheid';
 
   @override
-  String get insufficientCoverage => 'Onvoldoende dekking om goed te kalibreren.';
+  String get insufficientCoverage =>
+      'Onvoldoende dekking om goed te kalibreren.';
 
   @override
   String get waitingValidAltitude => 'Wachten op een geldig hoogtesignaal...';
@@ -1551,7 +1609,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get howOften => 'Hoe vaak?';
 
   @override
-  String get barometerExplanation => 'De barometer wordt automatisch opnieuw gekalibreerd zodra deze tijd is verstreken, zolang de GPS-dekking goed is.';
+  String get barometerExplanation =>
+      'De barometer wordt automatisch opnieuw gekalibreerd zodra deze tijd is verstreken, zolang de GPS-dekking goed is.';
 
   @override
   String get statDetailRecordingData => 'Opnamegegevens';
@@ -1609,7 +1668,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get maxSpeedThreshold => 'Snelheidsgrens';
 
   @override
-  String get maxSpeedThresholdDescription => 'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
+  String get maxSpeedThresholdDescription =>
+      'Tot en met deze grens moet de maximumsnelheid 30 seconden worden volgehouden. Daarboven wordt de afgevlakte snelheid gebruikt.';
 
   @override
   String get statDistanceSinceWaypoint => 'Afstand sinds laatste waypoint';
@@ -1651,7 +1711,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get satelliteGeometryMode => 'Geometrieën';
 
   @override
-  String get satelliteSearching => 'Satellieten zoeken... Zorg ervoor dat GPS buiten is ingeschakeld.';
+  String get satelliteSearching =>
+      'Satellieten zoeken... Zorg ervoor dat GPS buiten is ingeschakeld.';
 
   @override
   String get satelliteNoVisible => 'Geen zichtbare satellieten';
@@ -1693,7 +1754,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get deleteWaypointTitle => 'Waypoint verwijderen?';
 
   @override
-  String get deleteWaypointMessage => 'Weet je zeker dat je dit interessepunt definitief wilt verwijderen?';
+  String get deleteWaypointMessage =>
+      'Weet je zeker dat je dit interessepunt definitief wilt verwijderen?';
 
   @override
   String get deleteConfirm => 'VERWIJDEREN';
@@ -1738,7 +1800,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get demManagerTitle => 'DEM-tegelbeheer';
 
   @override
-  String get demManagerDesc => 'Strack Rec downloadt de hoogte automatisch wanneer er dekking beschikbaar is. Zoom in op de kaart om handmatig maximaal 8 gebieden van 0,2° op te slaan voor offline gebruik.';
+  String get demManagerDesc =>
+      'Strack Rec downloadt de hoogte automatisch wanneer er dekking beschikbaar is. Zoom in op de kaart om handmatig maximaal 8 gebieden van 0,2° op te slaan voor offline gebruik.';
 
   @override
   String get demCellDownloaded => 'Tegel lokaal gedownload';
@@ -1750,13 +1813,15 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get demDeleteConfirm => 'Wil je deze tegel van de schijf verwijderen?';
 
   @override
-  String get demLimitReached => 'Limiet bereikt. Verwijder een oude tegel om een nieuwe te downloaden.';
+  String get demLimitReached =>
+      'Limiet bereikt. Verwijder een oude tegel om een nieuwe te downloaden.';
 
   @override
   String get offlineTab => 'Offline';
 
   @override
-  String get offlineTapRegion => 'Tap inside the rectangle to download the map of Catalonia for offline use.';
+  String get offlineTapRegion =>
+      'Tap inside the rectangle to download the map of Catalonia for offline use.';
 
   @override
   String offlineTapRegionInfo(String name, String size) {
@@ -1767,7 +1832,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineDownloadTitle => 'Offline map';
 
   @override
-  String get offlineDownloadConfirm => 'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
+  String get offlineDownloadConfirm =>
+      'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
 
   @override
   String get offlineDownloadDone => 'Map downloaded successfully';
@@ -1785,7 +1851,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineDelete => 'Verwijderen';
 
   @override
-  String get offlineUseAllDownloaded => 'Use downloaded maps as offline cartography';
+  String get offlineUseAllDownloaded =>
+      'Use downloaded maps as offline cartography';
 
   @override
   String get offlineModeLabel => 'Offlinemodus';
@@ -1794,7 +1861,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get onlineLabel => 'Online';
 
   @override
-  String get offlineEnableAfterDownload => 'Wil je de offlinemodus nu inschakelen om de gedownloade kaart te gebruiken?';
+  String get offlineEnableAfterDownload =>
+      'Wil je de offlinemodus nu inschakelen om de gedownloade kaart te gebruiken?';
 
   @override
   String get offlineActivate => 'Inschakelen';
@@ -1827,7 +1895,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineDownloadInProgress => 'Er is een download bezig';
 
   @override
-  String get offlineExitCancelConfirm => 'Er is een kaartdownload bezig.\n\nAls je nu weggaat, wordt de download geannuleerd. Wil je annuleren en afsluiten?';
+  String get offlineExitCancelConfirm =>
+      'Er is een kaartdownload bezig.\n\nAls je nu weggaat, wordt de download geannuleerd. Wil je annuleren en afsluiten?';
 
   @override
   String get offlineKeepDownloading => 'Verder downloaden';
@@ -1839,10 +1908,12 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineRegionAlreadyGenerated => 'Dit gebied is al gegenereerd';
 
   @override
-  String get offlineRegionsLoadFailed => 'De beschikbare gebieden konden niet worden geladen';
+  String get offlineRegionsLoadFailed =>
+      'De beschikbare gebieden konden niet worden geladen';
 
   @override
-  String get offlineRegionUnavailable => 'Dit gebied kan niet worden gegenereerd';
+  String get offlineRegionUnavailable =>
+      'Dit gebied kan niet worden gegenereerd';
 
   @override
   String get offlineRequestFailed => 'De aanvraag kon niet worden verzonden';
@@ -1859,10 +1930,12 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineDownloadedRegionHint => 'Gedownload: tik om te verwijderen';
 
   @override
-  String get offlineEnableHint => 'Download een gebied om de offlinemodus in te schakelen';
+  String get offlineEnableHint =>
+      'Download een gebied om de offlinemodus in te schakelen';
 
   @override
-  String get offlineLongPressHint => 'Houd een leeg gebied ingedrukt om een kaart aan te vragen';
+  String get offlineLongPressHint =>
+      'Houd een leeg gebied ingedrukt om een kaart aan te vragen';
 
   @override
   String offlineRequestConfirm(String regionName) {
@@ -1873,7 +1946,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get offlineContinue => 'Doorgaan';
 
   @override
-  String get offlineEmailRequestHint => 'Voer je e-mailadres in om de link te ontvangen.';
+  String get offlineEmailRequestHint =>
+      'Voer je e-mailadres in om de link te ontvangen.';
 
   @override
   String get offlineEmailLabel => 'E-mailadres';
@@ -1965,7 +2039,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get gpsDisabledAppBar => 'GEEN GPS';
 
   @override
-  String get recoverTrackDialogBody => 'Er zijn gegevens van een eerder niet-opgeslagen route gevonden. Wil je deze herstellen of liever helemaal opnieuw beginnen?';
+  String get recoverTrackDialogBody =>
+      'Er zijn gegevens van een eerder niet-opgeslagen route gevonden. Wil je deze herstellen of liever helemaal opnieuw beginnen?';
 
   @override
   String get waypointNoGps => 'Wachten op GPS-signaal...';
@@ -1986,7 +2061,8 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get deleteCurrentTrackTitle => 'Gegevens verwijderen?';
 
   @override
-  String get deleteCurrentTrackMessage => 'Wil je de huidige trackgegevens verwijderen?';
+  String get deleteCurrentTrackMessage =>
+      'Wil je de huidige trackgegevens verwijderen?';
 
   @override
   String get deleteCurrentTrackKeep => 'BEWAREN';

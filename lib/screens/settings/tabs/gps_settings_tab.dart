@@ -20,6 +20,7 @@ class GpsSettingsTab extends ConsumerWidget {
     final isAlarmActive =
         alarms.distanceEnabled ||
         alarms.accEnabled ||
+        alarms.accDownEnabled ||
         alarms.cotaEnabled ||
         alarms.timeEnabled;
     final t = AppLocalizations.of(context)!;

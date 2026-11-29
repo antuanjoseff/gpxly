@@ -13,6 +13,8 @@ class AlarmSettings {
   // Altitud Desnivel (Acumulado)
   final bool accEnabled;
   final double accMeters;
+  final bool accDownEnabled;
+  final double accDownMeters;
 
   // Altitud Cotes (Absoluto)
   final bool cotaEnabled;
@@ -23,6 +25,7 @@ class AlarmSettings {
   final double volume;
   final int distanceAlarmCount;
   final int accAlarmCount;
+  final int accDownAlarmCount;
   final int cotaAlarmCount;
   final int timeAlarmCount;
 
@@ -33,6 +36,8 @@ class AlarmSettings {
     this.distanceMeters = 100.0,
     this.accEnabled = false,
     this.accMeters = 100.0,
+    this.accDownEnabled = false,
+    this.accDownMeters = 100.0,
     this.cotaEnabled = false,
     this.cotaMeters = 500.0,
     this.timeEnabled = false,
@@ -40,6 +45,7 @@ class AlarmSettings {
     this.volume = 1.0,
     this.distanceAlarmCount = 0,
     this.accAlarmCount = 0,
+    this.accDownAlarmCount = 0,
     this.cotaAlarmCount = 0,
     this.timeAlarmCount = 0,
     // Per defecte obrim desnivell
@@ -51,6 +57,8 @@ class AlarmSettings {
     double? distanceMeters,
     bool? accEnabled,
     double? accMeters,
+    bool? accDownEnabled,
+    double? accDownMeters,
     bool? cotaEnabled,
     double? cotaMeters,
     bool? timeEnabled,
@@ -58,6 +66,7 @@ class AlarmSettings {
     double? volume,
     int? distanceAlarmCount,
     int? accAlarmCount,
+    int? accDownAlarmCount,
     int? cotaAlarmCount,
     int? timeAlarmCount,
     AltitudeViewMode? currentViewMode, // 🔥 Afegit al copyWith
@@ -67,6 +76,8 @@ class AlarmSettings {
       distanceMeters: distanceMeters ?? this.distanceMeters,
       accEnabled: accEnabled ?? this.accEnabled,
       accMeters: accMeters ?? this.accMeters,
+      accDownEnabled: accDownEnabled ?? this.accDownEnabled,
+      accDownMeters: accDownMeters ?? this.accDownMeters,
       cotaEnabled: cotaEnabled ?? this.cotaEnabled,
       cotaMeters: cotaMeters ?? this.cotaMeters,
       timeEnabled: timeEnabled ?? this.timeEnabled,
@@ -74,6 +85,7 @@ class AlarmSettings {
       volume: volume ?? this.volume,
       distanceAlarmCount: distanceAlarmCount ?? this.distanceAlarmCount,
       accAlarmCount: accAlarmCount ?? this.accAlarmCount,
+      accDownAlarmCount: accDownAlarmCount ?? this.accDownAlarmCount,
       cotaAlarmCount: cotaAlarmCount ?? this.cotaAlarmCount,
       timeAlarmCount: timeAlarmCount ?? this.timeAlarmCount,
       currentViewMode:
@@ -103,7 +115,11 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
   }
 
   bool _anyEnabled(AlarmSettings s) {
-    return s.distanceEnabled || s.accEnabled || s.cotaEnabled || s.timeEnabled;
+    return s.distanceEnabled ||
+        s.accEnabled ||
+        s.accDownEnabled ||
+        s.cotaEnabled ||
+        s.timeEnabled;
   }
 
   Future<void> _loadFromPrefs() async {
@@ -119,6 +135,8 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       distanceMeters: prefs.getDouble('alarm_distance_meters') ?? 100.0,
       accEnabled: prefs.getBool('alarm_acc_enabled') ?? false,
       accMeters: prefs.getDouble('alarm_acc_meters') ?? 100.0,
+      accDownEnabled: prefs.getBool('alarm_acc_down_enabled') ?? false,
+      accDownMeters: prefs.getDouble('alarm_acc_down_meters') ?? 100.0,
       cotaEnabled: prefs.getBool('alarm_cota_enabled') ?? false,
       cotaMeters: prefs.getDouble('alarm_cota_meters') ?? 500.0,
       timeEnabled: prefs.getBool('alarm_time_enabled') ?? false,
@@ -141,6 +159,8 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     await prefs.setDouble('alarm_distance_meters', state.distanceMeters);
     await prefs.setBool('alarm_acc_enabled', state.accEnabled);
     await prefs.setDouble('alarm_acc_meters', state.accMeters);
+    await prefs.setBool('alarm_acc_down_enabled', state.accDownEnabled);
+    await prefs.setDouble('alarm_acc_down_meters', state.accDownMeters);
     await prefs.setBool('alarm_cota_enabled', state.cotaEnabled);
     await prefs.setDouble('alarm_cota_meters', state.cotaMeters);
     await prefs.setBool('alarm_time_enabled', state.timeEnabled);
@@ -153,8 +173,9 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     final engine = ref.read(alarmEngineProvider);
     if (!before && after) {
       engine.start();
-    } else if (before && !after)
+    } else if (before && !after) {
       engine.stop();
+    }
   }
 
   // --- SETTERS ---
@@ -183,6 +204,25 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
 
     // 🔥 Millora: Si el valor ha canviat i l'alarma ja estava activa,
     // reiniciem el motor per netejar els acumuladors vells
+    if (wasActive && enabled) {
+      ref.read(alarmEngineProvider).stop();
+      ref.read(alarmEngineProvider).start();
+    } else {
+      _handleEngineTransition(before, _anyEnabled(state));
+    }
+  }
+
+  void setAccDownAlarm(bool enabled, double meters) {
+    final before = _anyEnabled(state);
+    final wasActive = state.accDownEnabled;
+
+    state = state.copyWith(
+      accDownEnabled: enabled,
+      accDownMeters: meters,
+      accDownAlarmCount: enabled ? state.accDownAlarmCount : 0,
+    );
+    _saveToPrefs();
+
     if (wasActive && enabled) {
       ref.read(alarmEngineProvider).stop();
       ref.read(alarmEngineProvider).start();
@@ -239,6 +279,10 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
 
   void incrementAccAlarmCount() {
     state = state.copyWith(accAlarmCount: state.accAlarmCount + 1);
+  }
+
+  void incrementAccDownAlarmCount() {
+    state = state.copyWith(accDownAlarmCount: state.accDownAlarmCount + 1);
   }
 
   void incrementCotaAlarmCount() {

@@ -31,6 +31,7 @@ class SettingsScreen extends ConsumerWidget {
     final isAlarmActive =
         alarms.distanceEnabled ||
         alarms.accEnabled ||
+        alarms.accDownEnabled ||
         alarms.cotaEnabled ||
         alarms.timeEnabled;
 

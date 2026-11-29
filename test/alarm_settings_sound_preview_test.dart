@@ -1,0 +1,205 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:strack_rec/l10n/app_localizations.dart';
+import 'package:strack_rec/models/alarm_progress.dart';
+import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
+import 'package:strack_rec/notifiers/helpers/alarm_engine.dart';
+import 'package:strack_rec/notifiers/helpers/track_sounds.dart';
+import 'package:strack_rec/screens/settings/tabs/alarm_settings_tab.dart';
+
+class PreviewSettings extends AlarmSettingsNotifier {
+  PreviewSettings(this.enabled);
+
+  final bool enabled;
+
+  @override
+  AlarmSettings build() => AlarmSettings(
+    distanceEnabled: enabled,
+    cotaEnabled: enabled,
+    accEnabled: enabled,
+    accDownEnabled: enabled,
+    timeEnabled: enabled,
+  );
+
+  @override
+  void setDistanceAlarm(bool enabled, double meters) {
+    state = state.copyWith(distanceEnabled: enabled, distanceMeters: meters);
+  }
+}
+
+class PreviewSounds implements TrackSounds {
+  final played = <String>[];
+
+  @override
+  Future<void> playDistanceAlarm() async => played.add('distance');
+
+  @override
+  Future<void> playCotaAlarm() async => played.add('cota');
+
+  @override
+  Future<void> playAccumulatedAscentAlarm() async => played.add('ascent');
+
+  @override
+  Future<void> playAccumulatedDescentAlarm() async => played.add('descent');
+
+  @override
+  Future<void> playTimeAlarm() async => played.add('time');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('Unexpected sound call: ${invocation.memberName}');
+}
+
+void main() {
+  for (final enabled in [false, true]) {
+    testWidgets('each alarm icon previews its sound when enabled=$enabled', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final sounds = PreviewSounds();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            alarmSettingsProvider.overrideWith(() => PreviewSettings(enabled)),
+            alarmEngineProvider.overrideWith(
+              (ref) => AlarmEngine(ref, sounds: sounds),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AlarmSettingsTab(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final icons = [
+        Icons.route,
+        Icons.height_outlined,
+        Icons.trending_up,
+        Icons.trending_down,
+        Icons.timer,
+      ];
+      final expected = ['distance', 'cota', 'ascent', 'descent', 'time'];
+      for (var i = 0; i < icons.length; i++) {
+        await tester.tapAt(tester.getCenter(find.byIcon(icons[i])));
+        final speakerIcon = find.byIcon(Icons.volume_up).at(i + 1);
+        final speaker = tester.getCenter(speakerIcon);
+        final badge = find
+            .ancestor(of: speakerIcon, matching: find.byType(Container))
+            .first;
+        final scale =
+            (tester.getBottomRight(badge).dx - tester.getTopLeft(badge).dx) /
+            20;
+        await tester.tapAt(speaker);
+        await tester.tapAt(speaker + Offset(8 * scale, 8 * scale));
+        expect(sounds.played, [
+          for (final sound in expected.take(i + 1)) ...[sound, sound, sound],
+        ]);
+      }
+    });
+  }
+
+  for (final enabled in [false, true]) {
+    testWidgets('row backgrounds reflect progress when enabled=$enabled', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final progress = StreamController<AlarmProgress>.broadcast();
+      addTearDown(progress.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            alarmSettingsProvider.overrideWith(() => PreviewSettings(enabled)),
+            alarmProgressProvider.overrideWith((ref) => progress.stream),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AlarmSettingsTab(),
+          ),
+        ),
+      );
+      progress.add(
+        const AlarmProgress(
+          distance: 0,
+          cotaProgress: 0.25,
+          accProgress: 0.5,
+          accDownProgress: 0.75,
+          time: 1,
+        ),
+      );
+      await tester.pump();
+
+      final backgrounds = find.byWidgetPredicate(
+        (widget) =>
+            widget is FractionallySizedBox && widget.child is DecoratedBox,
+      );
+      expect(backgrounds, findsNWidgets(5));
+      final expected = enabled
+          ? [0.0, 0.25, 0.5, 0.75, 1.0]
+          : List.filled(5, 0.0);
+      for (var i = 0; i < expected.length; i++) {
+        final background = backgrounds.at(i);
+        final fill = find.descendant(
+          of: background,
+          matching: find.byType(DecoratedBox),
+        );
+        expect(
+          tester.getSize(fill).width,
+          closeTo(tester.getSize(background).width * expected[i], 0.01),
+        );
+      }
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(Scrollable), findsNothing);
+      expect(find.byType(Slider), findsNWidgets(enabled ? 6 : 1));
+      expect(tester.takeException(), isNull);
+
+      if (enabled) {
+        await tester.tap(find.byIcon(Icons.add).first);
+        await tester.pump();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(AlarmSettingsTab)),
+        );
+        expect(container.read(alarmSettingsProvider).distanceMeters, 200);
+      }
+
+      tester.view.physicalSize = const Size(320, 568);
+      await tester.pumpAndSettle();
+      expect(find.byType(Scrollable), findsNothing);
+      expect(find.byType(Slider), findsNWidgets(enabled ? 6 : 1));
+      expect(tester.takeException(), isNull);
+
+      progress.add(
+        const AlarmProgress(
+          distance: 0,
+          cotaProgress: 0,
+          accProgress: 0,
+          accDownProgress: 0,
+          time: 0,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      for (var i = 0; i < 5; i++) {
+        final fill = find.descendant(
+          of: backgrounds.at(i),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(tester.getSize(fill).width, 0);
+      }
+    });
+  }
+}

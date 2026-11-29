@@ -221,8 +221,7 @@ class OfflineMapsService {
             'id': old.id,
             'name': old.name,
             'bounds': '${old.minLon},${old.minLat},${old.maxLon},${old.maxLat}',
-            if (old.fileSizeBytes != null)
-              'file_size_bytes': old.fileSizeBytes,
+            if (old.fileSizeBytes != null) 'file_size_bytes': old.fileSizeBytes,
           },
           'geometry': old.geometry,
         });

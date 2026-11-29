@@ -21,22 +21,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gpsDisabled => 'Le GPS est désactivé';
 
   @override
-  String get locationPermissionRequired => 'L\'autorisation de localisation est requise';
+  String get locationPermissionRequired =>
+      'L\'autorisation de localisation est requise';
 
   @override
   String get exitWarning => 'Appuyez à nouveau sur retour pour quitter';
 
   @override
-  String get exitWhileRecording => 'Pour quitter, vous devez d\'abord terminer l\'enregistrement';
+  String get exitWhileRecording =>
+      'Pour quitter, vous devez d\'abord terminer l\'enregistrement';
 
   @override
-  String get exitWhileFollowing => 'Pour quitter, vous devez d\'abord terminer le suivi de la trace';
+  String get exitWhileFollowing =>
+      'Pour quitter, vous devez d\'abord terminer le suivi de la trace';
 
   @override
-  String get exitWhileRecordingAndFollowing => 'Pour quitter, vous devez d\'abord terminer l\'enregistrement et le suivi de la trace';
+  String get exitWhileRecordingAndFollowing =>
+      'Pour quitter, vous devez d\'abord terminer l\'enregistrement et le suivi de la trace';
 
   @override
-  String get longPressToFinish => 'Maintenez appuyé pour terminer l\'enregistrement';
+  String get longPressToFinish =>
+      'Maintenez appuyé pour terminer l\'enregistrement';
 
   @override
   String get gpsDisabledTitle => 'GPS';
@@ -60,7 +65,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recoverTrackTitle => 'Itinéraire en attente';
 
   @override
-  String get recoverTrackMessage => 'Un enregistrement qui n\'a pas été correctement terminé a été détecté. Voulez-vous le reprendre ou en commencer un nouveau ?';
+  String get recoverTrackMessage =>
+      'Un enregistrement qui n\'a pas été correctement terminé a été détecté. Voulez-vous le reprendre ou en commencer un nouveau ?';
 
   @override
   String get discard => 'SUPPRIMER';
@@ -81,7 +87,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importGpxTitle => 'Importer un GPX';
 
   @override
-  String get importGpxMessage => 'Un itinéraire est déjà actif ou des données sont chargées. Voulez-vous les remplacer par le fichier GPX ?';
+  String get importGpxMessage =>
+      'Un itinéraire est déjà actif ou des données sont chargées. Voulez-vous les remplacer par le fichier GPX ?';
 
   @override
   String get import => 'IMPORTER';
@@ -90,7 +97,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get viewModeTitle => 'Mode visualisation';
 
   @override
-  String get viewModeMessage => 'Voulez-vous passer en mode visualisation ? Aucun nouveau point ne sera ajouté et l\'enregistrement sera désactivé.';
+  String get viewModeMessage =>
+      'Voulez-vous passer en mode visualisation ? Aucun nouveau point ne sera ajouté et l\'enregistrement sera désactivé.';
 
   @override
   String get no => 'NON';
@@ -108,7 +116,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get locationPermissionTitle => 'Autorisation de localisation';
 
   @override
-  String get locationPermissionMessage => 'L\'application n\'est pas autorisée à accéder à votre position. Voulez-vous ouvrir les paramètres pour accorder l\'autorisation ?';
+  String get locationPermissionMessage =>
+      'L\'application n\'est pas autorisée à accéder à votre position. Voulez-vous ouvrir les paramètres pour accorder l\'autorisation ?';
 
   @override
   String get offTrack => 'Vous vous éloignez de l\'itinéraire';
@@ -141,10 +150,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gpsDiagnosticMode => 'Mode diagnostic GPS';
 
   @override
-  String get gpsDiagnosticDescription => 'Enregistre des données de télémétrie détaillées. Cela peut augmenter la consommation de batterie.';
+  String get gpsDiagnosticDescription =>
+      'Enregistre des données de télémétrie détaillées. Cela peut augmenter la consommation de batterie.';
 
   @override
-  String get gpxIncludeExtraData => 'Inclure des données supplémentaires dans le fichier GPX';
+  String get gpxIncludeExtraData =>
+      'Inclure des données supplémentaires dans le fichier GPX';
 
   @override
   String get gpxAccuracyPerPoint => 'Précision par point';
@@ -318,7 +329,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pendingChangesTitle => 'Modifications en attente';
 
   @override
-  String get pendingChangesMessage => 'Vous avez effectué des modifications qui n\'ont pas été appliquées. Voulez-vous les appliquer avant de revenir à la carte ?';
+  String get pendingChangesMessage =>
+      'Vous avez effectué des modifications qui n\'ont pas été appliquées. Voulez-vous les appliquer avant de revenir à la carte ?';
 
   @override
   String get settingsApplied => 'Paramètres appliqués !';
@@ -342,7 +354,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reverseTrackTitle => 'Sens inverse';
 
   @override
-  String get reverseTrackMessage => 'Il semble que vous suiviez la trace dans le sens inverse. Voulez-vous l\'inverser pour améliorer la navigation ?';
+  String get reverseTrackMessage =>
+      'Il semble que vous suiviez la trace dans le sens inverse. Voulez-vous l\'inverser pour améliorer la navigation ?';
 
   @override
   String get reverseTrackConfirm => 'Oui, inverser';
@@ -393,7 +406,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stopFollowingTitle => 'Arrêter le suivi';
 
   @override
-  String get stopFollowingMessage => 'Voulez-vous arrêter le suivi ? L\'itinéraire sera retiré de la carte.';
+  String get stopFollowingMessage =>
+      'Voulez-vous arrêter le suivi ? L\'itinéraire sera retiré de la carte.';
 
   @override
   String get stopFollowingConfirm => 'ARRÊTER LE SUIVI';
@@ -408,7 +422,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get finishRecordingTitle => 'Terminer l\'enregistrement';
 
   @override
-  String get finishRecordingMessage => 'Que voulez-vous faire avec l\'enregistrement actuel ?';
+  String get finishRecordingMessage =>
+      'Que voulez-vous faire avec l\'enregistrement actuel ?';
 
   @override
   String get finishRecordingConfirm => 'TERMINER';
@@ -423,7 +438,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteTrackTitle => 'Supprimer la trace';
 
   @override
-  String get deleteTrackMessage => 'Voulez-vous vraiment supprimer cet itinéraire ? Cette action est irréversible.';
+  String get deleteTrackMessage =>
+      'Voulez-vous vraiment supprimer cet itinéraire ? Cette action est irréversible.';
 
   @override
   String get deleteTrackConfirm => 'SUPPRIMER';
@@ -450,7 +466,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gpsOptimizationTitle => 'Optimisation du GPS';
 
   @override
-  String get gpsOptimizationMessage => 'Pour un suivi précis, il est nécessaire d\'activer le mode haute précision. Cela peut augmenter la consommation de batterie.';
+  String get gpsOptimizationMessage =>
+      'Pour un suivi précis, il est nécessaire d\'activer le mode haute précision. Cela peut augmenter la consommation de batterie.';
 
   @override
   String get confirm => 'CONFIRMER';
@@ -462,19 +479,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get understood => 'COMPRIS';
 
   @override
-  String get permissionNeededMessage => 'Cette application nécessite que vous sélectionniez l\'option \'Toujours autoriser\' pour collecter les données de localisation pendant l\'exécution de l\'application. Cela permet d\'enregistrer et de suivre vos itinéraires en temps réel, même lorsque l\'application est réduite o fonctionne en arrière-plan.';
+  String get permissionNeededMessage =>
+      'Cette application nécessite que vous sélectionniez l\'option \'Toujours autoriser\' pour collecter les données de localisation pendant l\'exécution de l\'application. Cela permet d\'enregistrer et de suivre vos itinéraires en temps réel, même lorsque l\'application est réduite o fonctionne en arrière-plan.';
 
   @override
-  String get notificationPermissionMessage => 'Cette application exécute un service au premier plan pour garantir un suivi GPS continu pendant l\'enregistrement de votre itinéraire. Une notification persistante sera affichée pour vous informer que l\'application collecte activement des données de localisation, empêchant le système d\'interrompre votre trajet.';
+  String get notificationPermissionMessage =>
+      'Cette application exécute un service au premier plan pour garantir un suivi GPS continu pendant l\'enregistrement de votre itinéraire. Une notification persistante sera affichée pour vous informer que l\'application collecte activement des données de localisation, empêchant le système d\'interrompre votre trajet.';
 
   @override
-  String get gpxErrorInvalidExtension => 'Le fichier sélectionné n\'est pas un fichier GPX';
+  String get gpxErrorInvalidExtension =>
+      'Le fichier sélectionné n\'est pas un fichier GPX';
 
   @override
   String get gpxErrorRead => 'Impossible de lire le fichier GPX';
 
   @override
-  String get gpxErrorInvalidXml => 'Le fichier ne semble pas être un fichier XML GPX valide';
+  String get gpxErrorInvalidXml =>
+      'Le fichier ne semble pas être un fichier XML GPX valide';
 
   @override
   String get gpxErrorNoGpxTag => 'Le fichier ne contient pas de données GPX';
@@ -515,10 +536,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alarmsVolume => 'Volume des alarmes';
 
   @override
-  String get gpsAutoConfigInfo => 'Lorsque vous suivez une trace ou activez l\'alerte de distance, le GPS se configure automatiquement pour améliorer la précision.';
+  String get gpsAutoConfigInfo =>
+      'Lorsque vous suivez une trace ou activez l\'alerte de distance, le GPS se configure automatiquement pour améliorer la précision.';
 
   @override
-  String get gpsLockedMessage => 'Configuration verrouillée : suivi ou alerte active';
+  String get gpsLockedMessage =>
+      'Configuration verrouillée : suivi ou alerte active';
 
   @override
   String get reasonAlarm => 'Alerte active';
@@ -542,10 +565,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get currentGpsAccuracy => 'Précision GPS actuelle';
 
   @override
-  String get insufficientCoverage => 'Couverture insuffisante pour effectuer un étalonnage correct.';
+  String get insufficientCoverage =>
+      'Couverture insuffisante pour effectuer un étalonnage correct.';
 
   @override
-  String get waitingValidAltitude => 'En attente d\'un signal d\'altitude valide...';
+  String get waitingValidAltitude =>
+      'En attente d\'un signal d\'altitude valide...';
 
   @override
   String get barometerCalibratedSuccess => 'Baromètre étalonné avec succès';
@@ -557,7 +582,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get howOften => 'À quelle fréquence ?';
 
   @override
-  String get barometerExplanation => 'Le baromètre sera automatiquement réétalonné à chaque fois que cet intervalle sera écoulé, à condition que la couverture GPS soit bonne.';
+  String get barometerExplanation =>
+      'Le baromètre sera automatiquement réétalonné à chaque fois que cet intervalle sera écoulé, à condition que la couverture GPS soit bonne.';
 
   @override
   String get statDetailRecordingData => 'Données de l\'enregistrement';
@@ -615,7 +641,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maxSpeedThreshold => 'Seuil de vitesse';
 
   @override
-  String get maxSpeedThresholdDescription => 'Jusqu\'à ce seuil, la vitesse maximale doit être maintenue 30 secondes. Au-delà, la vitesse lissée est utilisée.';
+  String get maxSpeedThresholdDescription =>
+      'Jusqu\'à ce seuil, la vitesse maximale doit être maintenue 30 secondes. Au-delà, la vitesse lissée est utilisée.';
 
   @override
   String get statDistanceSinceWaypoint => 'Distance depuis le dernier waypoint';
@@ -657,7 +684,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get satelliteGeometryMode => 'Géométries';
 
   @override
-  String get satelliteSearching => 'Recherche de satellites... Assurez-vous que le GPS est activé et que vous êtes à l\'extérieur.';
+  String get satelliteSearching =>
+      'Recherche de satellites... Assurez-vous que le GPS est activé et que vous êtes à l\'extérieur.';
 
   @override
   String get satelliteNoVisible => 'Aucun satellite visible';
@@ -699,7 +727,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteWaypointTitle => 'Supprimer le point de passage ?';
 
   @override
-  String get deleteWaypointMessage => 'Voulez-vous vraiment supprimer définitivement ce point d\'intérêt ?';
+  String get deleteWaypointMessage =>
+      'Voulez-vous vraiment supprimer définitivement ce point d\'intérêt ?';
 
   @override
   String get deleteConfirm => 'SUPPRIMER';
@@ -744,7 +773,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get demManagerTitle => 'Gestionnaire de cellules DEM';
 
   @override
-  String get demManagerDesc => 'Strack Rec télécharge automatiquement l\'altitude lorsque la couverture est disponible. Zoomez sur la carte pour enregistrer manuellement jusqu\'à 8 zones de 0,2° afin de les utiliser hors ligne.';
+  String get demManagerDesc =>
+      'Strack Rec télécharge automatiquement l\'altitude lorsque la couverture est disponible. Zoomez sur la carte pour enregistrer manuellement jusqu\'à 8 zones de 0,2° afin de les utiliser hors ligne.';
 
   @override
   String get demCellDownloaded => 'Cellule téléchargée localement';
@@ -753,16 +783,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get demCellAvailable => 'Cellule disponible au téléchargement';
 
   @override
-  String get demDeleteConfirm => 'Voulez-vous supprimer cette cellule du disque ?';
+  String get demDeleteConfirm =>
+      'Voulez-vous supprimer cette cellule du disque ?';
 
   @override
-  String get demLimitReached => 'Limite atteinte. Supprimez une ancienne cellule pour en télécharger une nouvelle.';
+  String get demLimitReached =>
+      'Limite atteinte. Supprimez une ancienne cellule pour en télécharger une nouvelle.';
 
   @override
   String get offlineTab => 'Offline';
 
   @override
-  String get offlineTapRegion => 'Tap inside the rectangle to download the map of Catalonia for offline use.';
+  String get offlineTapRegion =>
+      'Tap inside the rectangle to download the map of Catalonia for offline use.';
 
   @override
   String offlineTapRegionInfo(String name, String size) {
@@ -773,7 +806,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineDownloadTitle => 'Offline map';
 
   @override
-  String get offlineDownloadConfirm => 'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
+  String get offlineDownloadConfirm =>
+      'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
 
   @override
   String get offlineDownloadDone => 'Map downloaded successfully';
@@ -791,7 +825,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineDelete => 'Supprimer';
 
   @override
-  String get offlineUseAllDownloaded => 'Use downloaded maps as offline cartography';
+  String get offlineUseAllDownloaded =>
+      'Use downloaded maps as offline cartography';
 
   @override
   String get offlineModeLabel => 'Mode hors ligne';
@@ -800,7 +835,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onlineLabel => 'En ligne';
 
   @override
-  String get offlineEnableAfterDownload => 'Voulez-vous activer le mode hors ligne maintenant pour utiliser la carte téléchargée ?';
+  String get offlineEnableAfterDownload =>
+      'Voulez-vous activer le mode hors ligne maintenant pour utiliser la carte téléchargée ?';
 
   @override
   String get offlineActivate => 'Activer';
@@ -833,7 +869,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineDownloadInProgress => 'Un téléchargement est en cours';
 
   @override
-  String get offlineExitCancelConfirm => 'Un téléchargement de carte est en cours.\n\nSi vous quittez maintenant, le téléchargement sera annulé. Voulez-vous annuler et quitter ?';
+  String get offlineExitCancelConfirm =>
+      'Un téléchargement de carte est en cours.\n\nSi vous quittez maintenant, le téléchargement sera annulé. Voulez-vous annuler et quitter ?';
 
   @override
   String get offlineKeepDownloading => 'Continuer le téléchargement';
@@ -845,7 +882,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineRegionAlreadyGenerated => 'Cette zone a déjà été générée';
 
   @override
-  String get offlineRegionsLoadFailed => 'Impossible de charger les zones disponibles à générer';
+  String get offlineRegionsLoadFailed =>
+      'Impossible de charger les zones disponibles à générer';
 
   @override
   String get offlineRegionUnavailable => 'Cette zone ne peut pas être générée';
@@ -859,16 +897,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get offlineAvailableRegionHint => 'Disponible : toucher pour télécharger';
+  String get offlineAvailableRegionHint =>
+      'Disponible : toucher pour télécharger';
 
   @override
-  String get offlineDownloadedRegionHint => 'Téléchargée : toucher pour supprimer';
+  String get offlineDownloadedRegionHint =>
+      'Téléchargée : toucher pour supprimer';
 
   @override
-  String get offlineEnableHint => 'Téléchargez une zone pour activer le mode hors ligne';
+  String get offlineEnableHint =>
+      'Téléchargez une zone pour activer le mode hors ligne';
 
   @override
-  String get offlineLongPressHint => 'Appuyez longuement sur une zone vide pour demander une carte';
+  String get offlineLongPressHint =>
+      'Appuyez longuement sur une zone vide pour demander une carte';
 
   @override
   String offlineRequestConfirm(String regionName) {
@@ -879,7 +921,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineContinue => 'Continuer';
 
   @override
-  String get offlineEmailRequestHint => 'Saisissez votre adresse e-mail pour recevoir le lien.';
+  String get offlineEmailRequestHint =>
+      'Saisissez votre adresse e-mail pour recevoir le lien.';
 
   @override
   String get offlineEmailLabel => 'Adresse e-mail';
@@ -971,7 +1014,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gpsDisabledAppBar => 'SANS GPS';
 
   @override
-  String get recoverTrackDialogBody => 'Des données d\'un itinéraire précédent non enregistré ont été détectées. Voulez-vous les récupérer ou préférez-vous repartir de zéro avec un nouvel itinéraire ?';
+  String get recoverTrackDialogBody =>
+      'Des données d\'un itinéraire précédent non enregistré ont été détectées. Voulez-vous les récupérer ou préférez-vous repartir de zéro avec un nouvel itinéraire ?';
 
   @override
   String get waypointNoGps => 'En attente du signal GPS...';
@@ -992,7 +1036,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteCurrentTrackTitle => 'Supprimer les données ?';
 
   @override
-  String get deleteCurrentTrackMessage => 'Voulez-vous supprimer les données actuelles de la trace ?';
+  String get deleteCurrentTrackMessage =>
+      'Voulez-vous supprimer les données actuelles de la trace ?';
 
   @override
   String get deleteCurrentTrackKeep => 'CONSERVER';
