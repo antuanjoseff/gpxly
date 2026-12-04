@@ -416,6 +416,13 @@
 
   "deleteCurrentTrackTitle": "Delete data?",
   "deleteCurrentTrackMessage": "Do you want to delete the current track information?",
-  "deleteCurrentTrackKeep": "KEEP"
+  "deleteCurrentTrackKeep": "KEEP",
 
+  "alarmsFitaTitle": "Waypoint",
+  "alarmsFitaLabel": "Meters from point",
+  "alarmsFitaSelectMap": "Select on map",
+  "alarmsFitaNoPoint": "--",
+  "selectFitaMapTitle": "Select a point",
+  "selectFitaMapButton": "Accept",
+  "selectFitaMapCancel": "CANCEL"
 }

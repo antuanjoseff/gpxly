@@ -21,27 +21,22 @@ class AppLocalizationsLb extends AppLocalizations {
   String get gpsDisabled => 'GPS ass deaktivéiert';
 
   @override
-  String get locationPermissionRequired =>
-      'Standuertberechtegung erfuerderlech';
+  String get locationPermissionRequired => 'Standuertberechtegung erfuerderlech';
 
   @override
   String get exitWarning => 'Dréck nach eng Kéier op Zeréck fir ze verloossen';
 
   @override
-  String get exitWhileRecording =>
-      'Fir ze verloossen, musst du d\'Opzeechnung fir d\'éischt ofschléissen';
+  String get exitWhileRecording => 'Fir ze verloossen, musst du d\'Opzeechnung fir d\'éischt ofschléissen';
 
   @override
-  String get exitWhileFollowing =>
-      'Fir ze verloossen, musst du d\'Verfollegung fir d\'éischt ofschléissen';
+  String get exitWhileFollowing => 'Fir ze verloossen, musst du d\'Verfollegung fir d\'éischt ofschléissen';
 
   @override
-  String get exitWhileRecordingAndFollowing =>
-      'Fir ze verloossen, musst du d\'Opzeechnung an d\'Verfollegung fir d\'éischt ofschléissen';
+  String get exitWhileRecordingAndFollowing => 'Fir ze verloossen, musst du d\'Opzeechnung an d\'Verfollegung fir d\'éischt ofschléissen';
 
   @override
-  String get longPressToFinish =>
-      'Gedréckt halen, fir d\'Opzeechnung ofzeschléissen';
+  String get longPressToFinish => 'Gedréckt halen, fir d\'Opzeechnung ofzeschléissen';
 
   @override
   String get gpsDisabledTitle => 'GPS';
@@ -65,8 +60,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get recoverTrackTitle => 'Onofgeschloss Streck';
 
   @override
-  String get recoverTrackMessage =>
-      'Et gouf eng Opzeechnung fonnt, déi net richteg ofgeschloss gouf. Wëlls du se weiderféieren oder eng nei ufänken?';
+  String get recoverTrackMessage => 'Et gouf eng Opzeechnung fonnt, déi net richteg ofgeschloss gouf. Wëlls du se weiderféieren oder eng nei ufänken?';
 
   @override
   String get discard => 'VERWERFEN';
@@ -87,8 +81,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get importGpxTitle => 'GPX importéieren';
 
   @override
-  String get importGpxMessage =>
-      'Du hues schonn eng aktiv Streck oder gelueden Donnéeën. Wëlls du se duerch d\'GPX-Datei ersetzen?';
+  String get importGpxMessage => 'Du hues schonn eng aktiv Streck oder gelueden Donnéeën. Wëlls du se duerch d\'GPX-Datei ersetzen?';
 
   @override
   String get import => 'IMPORTÉIEREN';
@@ -97,8 +90,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get viewModeTitle => 'Affichagemodus';
 
   @override
-  String get viewModeMessage =>
-      'Wëlls du an den Affichagemodus wiesselen? Et ginn keng nei Punkten dobäigesat an d\'Opzeechnung gëtt deaktivéiert.';
+  String get viewModeMessage => 'Wëlls du an den Affichagemodus wiesselen? Et ginn keng nei Punkten dobäigesat an d\'Opzeechnung gëtt deaktivéiert.';
 
   @override
   String get no => 'NEE';
@@ -116,8 +108,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get locationPermissionTitle => 'Standuertberechtegung';
 
   @override
-  String get locationPermissionMessage =>
-      'D\'App huet keng Berechtegung fir op däi Standuert zouzegräifen. Wëlls du d\'Astellungen opmaachen, fir d\'Berechtigung ze ginn?';
+  String get locationPermissionMessage => 'D\'App huet keng Berechtegung fir op däi Standuert zouzegräifen. Wëlls du d\'Astellungen opmaachen, fir d\'Berechtigung ze ginn?';
 
   @override
   String get offTrack => 'Du entferns dech vun der Streck';
@@ -150,12 +141,10 @@ class AppLocalizationsLb extends AppLocalizations {
   String get gpsDiagnosticMode => 'GPS-Diagnosmodus';
 
   @override
-  String get gpsDiagnosticDescription =>
-      'Registréiert detailléiert Telemetrie. Dëst kann de Batterieverbrauch erhéijen.';
+  String get gpsDiagnosticDescription => 'Registréiert detailléiert Telemetrie. Dëst kann de Batterieverbrauch erhéijen.';
 
   @override
-  String get gpxIncludeExtraData =>
-      'Zousätzlech Donnéeën an d\'GPX-Datei ophuelen';
+  String get gpxIncludeExtraData => 'Zousätzlech Donnéeën an d\'GPX-Datei ophuelen';
 
   @override
   String get gpxAccuracyPerPoint => 'Genauegkeet pro Punkt';
@@ -329,8 +318,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get pendingChangesTitle => 'Onapplizéiert Ännerungen';
 
   @override
-  String get pendingChangesMessage =>
-      'Du hues Ännerunge gemaach, déi nach net applizéiert goufen. Wëlls du se uwenden, ier s du op d\'Kaart zeréckgees?';
+  String get pendingChangesMessage => 'Du hues Ännerunge gemaach, déi nach net applizéiert goufen. Wëlls du se uwenden, ier s du op d\'Kaart zeréckgees?';
 
   @override
   String get settingsApplied => 'Astellungen applizéiert!';
@@ -354,8 +342,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get reverseTrackTitle => 'Ëmgedréinte Richtung';
 
   @override
-  String get reverseTrackMessage =>
-      'Et schéngt, datt du d\'Streck an der entgéintgesater Richtung follegs. Wëlls du se ëmdréinen, fir d\'Navigatioun ze verbesseren?';
+  String get reverseTrackMessage => 'Et schéngt, datt du d\'Streck an der entgéintgesater Richtung follegs. Wëlls du se ëmdréinen, fir d\'Navigatioun ze verbesseren?';
 
   @override
   String get reverseTrackConfirm => 'Jo, ëmdréinen';
@@ -406,8 +393,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get stopFollowingTitle => 'Verfollegung stoppen';
 
   @override
-  String get stopFollowingMessage =>
-      'Wëlls du d\'Verfollegung stoppen? D\'Streck gëtt vun der Kaart ewechgeholl.';
+  String get stopFollowingMessage => 'Wëlls du d\'Verfollegung stoppen? D\'Streck gëtt vun der Kaart ewechgeholl.';
 
   @override
   String get stopFollowingConfirm => 'STRECK STOPPEN';
@@ -422,8 +408,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get finishRecordingTitle => 'Opzeechnung ofschléissen';
 
   @override
-  String get finishRecordingMessage =>
-      'Wat wëlls du mat der aktueller Opzeechnung maachen?';
+  String get finishRecordingMessage => 'Wat wëlls du mat der aktueller Opzeechnung maachen?';
 
   @override
   String get finishRecordingConfirm => 'OFSCHELÉISSEN';
@@ -438,8 +423,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get deleteTrackTitle => 'Streck läschen';
 
   @override
-  String get deleteTrackMessage =>
-      'Bass du sécher, datt s du dës Streck läsche wëlls? Dës Aktioun kann net réckgängeg gemaach ginn.';
+  String get deleteTrackMessage => 'Bass du sécher, datt s du dës Streck läsche wëlls? Dës Aktioun kann net réckgängeg gemaach ginn.';
 
   @override
   String get deleteTrackConfirm => 'LÄSCHEN';
@@ -466,8 +450,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get gpsOptimizationTitle => 'GPS-Optimiséierung';
 
   @override
-  String get gpsOptimizationMessage =>
-      'Fir eng präzis Navigatioun muss den Héichpräzisiounsmodus aktivéiert ginn. Dëst kann de Batterieverbrauch erhéijen.';
+  String get gpsOptimizationMessage => 'Fir eng präzis Navigatioun muss den Héichpräzisiounsmodus aktivéiert ginn. Dëst kann de Batterieverbrauch erhéijen.';
 
   @override
   String get confirm => 'BESTÄTEGEN';
@@ -479,23 +462,19 @@ class AppLocalizationsLb extends AppLocalizations {
   String get understood => 'VERSTANEN';
 
   @override
-  String get permissionNeededMessage =>
-      'Dës App erfuerdert, datt s du d\'Optioun „Ëmmer erlaben“ auswiels, fir Standuertdaten während der Ausféierung vun der App kënnen ze sammelen. Doduerch kënnen deng Strecken an Echtzäit opgeholl a verfollegt ginn, och wann d\'App miniméiert ass oder am Hannergrond leeft.';
+  String get permissionNeededMessage => 'Dës App erfuerdert, datt s du d\'Optioun „Ëmmer erlaben“ auswiels, fir Standuertdaten während der Ausféierung vun der App kënnen ze sammelen. Doduerch kënnen deng Strecken an Echtzäit opgeholl a verfollegt ginn, och wann d\'App miniméiert ass oder am Hannergrond leeft.';
 
   @override
-  String get notificationPermissionMessage =>
-      'Dës App benotzt e Virdergrond-Service, fir eng kontinuéierlech GPS-Navigatioun ze garantéieren, während s du deng Streck ophëls. Et gëtt eng dauerhaft Notifikatioun ugewisen, déi dech informéiert, datt d\'App aktiv Standuertdaten sammelt, a verhënnert, datt de System deng Rees ënnerbrécht.';
+  String get notificationPermissionMessage => 'Dës App benotzt e Virdergrond-Service, fir eng kontinuéierlech GPS-Navigatioun ze garantéieren, während s du deng Streck ophëls. Et gëtt eng dauerhaft Notifikatioun ugewisen, déi dech informéiert, datt d\'App aktiv Standuertdaten sammelt, a verhënnert, datt de System deng Rees ënnerbrécht.';
 
   @override
-  String get gpxErrorInvalidExtension =>
-      'Déi ausgewielte Datei ass keng GPX-Datei';
+  String get gpxErrorInvalidExtension => 'Déi ausgewielte Datei ass keng GPX-Datei';
 
   @override
   String get gpxErrorRead => 'D\'GPX-Datei konnt net gelies ginn';
 
   @override
-  String get gpxErrorInvalidXml =>
-      'D\'Datei schéngt kee valabele GPX-XML ze sinn';
+  String get gpxErrorInvalidXml => 'D\'Datei schéngt kee valabele GPX-XML ze sinn';
 
   @override
   String get gpxErrorNoGpxTag => 'D\'Datei enthält keng GPX-Donnéeën';
@@ -536,12 +515,10 @@ class AppLocalizationsLb extends AppLocalizations {
   String get alarmsVolume => 'Alarmvolumen';
 
   @override
-  String get gpsAutoConfigInfo =>
-      'Wann s du engem Track follegs oder den Distanzalarm aktivéiers, gëtt de GPS automatesch konfiguréiert, fir d\'Genauegkeet ze verbesseren.';
+  String get gpsAutoConfigInfo => 'Wann s du engem Track follegs oder den Distanzalarm aktivéiers, gëtt de GPS automatesch konfiguréiert, fir d\'Genauegkeet ze verbesseren.';
 
   @override
-  String get gpsLockedMessage =>
-      'Astellunge gespaart: Navigatioun oder Alarm aktiv';
+  String get gpsLockedMessage => 'Astellunge gespaart: Navigatioun oder Alarm aktiv';
 
   @override
   String get reasonAlarm => 'Alarm aktiv';
@@ -565,26 +542,22 @@ class AppLocalizationsLb extends AppLocalizations {
   String get currentGpsAccuracy => 'Aktuell GPS-Genauegkeet';
 
   @override
-  String get insufficientCoverage =>
-      'Net genuch Ofdeckung fir korrekt ze kalibréieren.';
+  String get insufficientCoverage => 'Net genuch Ofdeckung fir korrekt ze kalibréieren.';
 
   @override
   String get waitingValidAltitude => 'Waarden op e valabelt Héichtesignal...';
 
   @override
-  String get barometerCalibratedSuccess =>
-      'Barometer erfollegräich kalibréiert';
+  String get barometerCalibratedSuccess => 'Barometer erfollegräich kalibréiert';
 
   @override
-  String get autoCalibrationInterval =>
-      'Intervall vun der automatescher Kalibréierung';
+  String get autoCalibrationInterval => 'Intervall vun der automatescher Kalibréierung';
 
   @override
   String get howOften => 'Wéi dacks?';
 
   @override
-  String get barometerExplanation =>
-      'De Barometer gëtt automatesch nei kalibréiert, wann dës Zäit vergaangen ass, virausgesat datt d\'GPS-Ofdeckung gutt ass.';
+  String get barometerExplanation => 'De Barometer gëtt automatesch nei kalibréiert, wann dës Zäit vergaangen ass, virausgesat datt d\'GPS-Ofdeckung gutt ass.';
 
   @override
   String get statDetailRecordingData => 'Opzeechnungsdaten';
@@ -642,8 +615,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get maxSpeedThreshold => 'Vitessegrenz';
 
   @override
-  String get maxSpeedThresholdDescription =>
-      'Bis zu dëser Grenz muss d\'Héchstvitesse 30 Sekonne gehale ginn. Doriwwer gëtt déi geglätt Vitesse benotzt.';
+  String get maxSpeedThresholdDescription => 'Bis zu dëser Grenz muss d\'Héchstvitesse 30 Sekonne gehale ginn. Doriwwer gëtt déi geglätt Vitesse benotzt.';
 
   @override
   String get statDistanceSinceWaypoint => 'Distanz zanter dem leschte Waypoint';
@@ -685,8 +657,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get satelliteGeometryMode => 'Geometrien';
 
   @override
-  String get satelliteSearching =>
-      'Satellitte sichen... Vergewësser dech, datt GPS dobausse aktivéiert ass.';
+  String get satelliteSearching => 'Satellitte sichen... Vergewësser dech, datt GPS dobausse aktivéiert ass.';
 
   @override
   String get satelliteNoVisible => 'Keng siichtbar Satellitten';
@@ -728,8 +699,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get deleteWaypointTitle => 'Waypoint läschen?';
 
   @override
-  String get deleteWaypointMessage =>
-      'Bass du sécher, datt s du dësen Interessepunkt definitiv läsche wëlls?';
+  String get deleteWaypointMessage => 'Bass du sécher, datt s du dësen Interessepunkt definitiv läsche wëlls?';
 
   @override
   String get deleteConfirm => 'LÄSCHEN';
@@ -774,8 +744,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get demManagerTitle => 'DEM-Kachelverwaltung';
 
   @override
-  String get demManagerDesc =>
-      'Strack Rec lued d\'Héicht automatesch erof, wann Ofdeckung verfügbar ass. Zoom op der Kaart eran, fir manuell bis zu 8 Beräicher vun 0,2° ze späicheren an offline ze benotzen.';
+  String get demManagerDesc => 'Strack Rec lued d\'Héicht automatesch erof, wann Ofdeckung verfügbar ass. Zoom op der Kaart eran, fir manuell bis zu 8 Beräicher vun 0,2° ze späicheren an offline ze benotzen.';
 
   @override
   String get demCellDownloaded => 'Kachel lokal erofgelueden';
@@ -784,19 +753,16 @@ class AppLocalizationsLb extends AppLocalizations {
   String get demCellAvailable => 'Kachel verfügbar fir erofzelueden';
 
   @override
-  String get demDeleteConfirm =>
-      'Wëlls du dës Kachel vun der Festplack läschen?';
+  String get demDeleteConfirm => 'Wëlls du dës Kachel vun der Festplack läschen?';
 
   @override
-  String get demLimitReached =>
-      'Limit erreecht. Läscht eng al Kachel, fir eng nei erofzelueden.';
+  String get demLimitReached => 'Limit erreecht. Läscht eng al Kachel, fir eng nei erofzelueden.';
 
   @override
   String get offlineTab => 'Offline';
 
   @override
-  String get offlineTapRegion =>
-      'Tap inside the rectangle to download the map of Catalonia for offline use.';
+  String get offlineTapRegion => 'Tap inside the rectangle to download the map of Catalonia for offline use.';
 
   @override
   String offlineTapRegionInfo(String name, String size) {
@@ -807,8 +773,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineDownloadTitle => 'Offline map';
 
   @override
-  String get offlineDownloadConfirm =>
-      'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
+  String get offlineDownloadConfirm => 'Download the map of Catalonia (~200 MB)? We recommend using Wi-Fi.';
 
   @override
   String get offlineDownloadDone => 'Map downloaded successfully';
@@ -826,8 +791,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineDelete => 'Läschen';
 
   @override
-  String get offlineUseAllDownloaded =>
-      'Use downloaded maps as offline cartography';
+  String get offlineUseAllDownloaded => 'Use downloaded maps as offline cartography';
 
   @override
   String get offlineModeLabel => 'Offline-Modus';
@@ -836,8 +800,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get onlineLabel => 'Online';
 
   @override
-  String get offlineEnableAfterDownload =>
-      'Wëllt Dir den Offline-Modus elo aktivéieren, fir déi erofgeluede Kaart ze benotzen?';
+  String get offlineEnableAfterDownload => 'Wëllt Dir den Offline-Modus elo aktivéieren, fir déi erofgeluede Kaart ze benotzen?';
 
   @override
   String get offlineActivate => 'Aktivéieren';
@@ -870,8 +833,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineDownloadInProgress => 'En Download leeft';
 
   @override
-  String get offlineExitCancelConfirm =>
-      'En Kaartendownload leeft.\n\nWann Dir elo erausgitt, gëtt den Download ofgebrach. Wëllt Dir ofbriechen an erausgoen?';
+  String get offlineExitCancelConfirm => 'En Kaartendownload leeft.\n\nWann Dir elo erausgitt, gëtt den Download ofgebrach. Wëllt Dir ofbriechen an erausgoen?';
 
   @override
   String get offlineKeepDownloading => 'Weider eroflueden';
@@ -880,12 +842,10 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineCancelAndExit => 'Ofbriechen an erausgoen';
 
   @override
-  String get offlineRegionAlreadyGenerated =>
-      'Dës Géigend gouf scho generéiert';
+  String get offlineRegionAlreadyGenerated => 'Dës Géigend gouf scho generéiert';
 
   @override
-  String get offlineRegionsLoadFailed =>
-      'Déi verfügbare Géigende konnten net geluede ginn';
+  String get offlineRegionsLoadFailed => 'Déi verfügbare Géigende konnten net geluede ginn';
 
   @override
   String get offlineRegionUnavailable => 'Dës Géigend kann net generéiert ginn';
@@ -902,16 +862,13 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineAvailableRegionHint => 'Verfügbar: tippen fir erofzelueden';
 
   @override
-  String get offlineDownloadedRegionHint =>
-      'Erofgelueden: tippen fir ze läschen';
+  String get offlineDownloadedRegionHint => 'Erofgelueden: tippen fir ze läschen';
 
   @override
-  String get offlineEnableHint =>
-      'Luet eng Géigend erof, fir den Offline-Modus ze aktivéieren';
+  String get offlineEnableHint => 'Luet eng Géigend erof, fir den Offline-Modus ze aktivéieren';
 
   @override
-  String get offlineLongPressHint =>
-      'Laang op eng fräi Plaz drécken, fir eng Kaart unzefroen';
+  String get offlineLongPressHint => 'Laang op eng fräi Plaz drécken, fir eng Kaart unzefroen';
 
   @override
   String offlineRequestConfirm(String regionName) {
@@ -922,8 +879,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get offlineContinue => 'Weider';
 
   @override
-  String get offlineEmailRequestHint =>
-      'Gitt Är E-Mail-Adress an, fir de Link ze kréien.';
+  String get offlineEmailRequestHint => 'Gitt Är E-Mail-Adress an, fir de Link ze kréien.';
 
   @override
   String get offlineEmailLabel => 'E-Mail-Adress';
@@ -1015,8 +971,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get gpsDisabledAppBar => 'KEE GPS';
 
   @override
-  String get recoverTrackDialogBody =>
-      'Et goufen Donnéeë vun enger fréierer, net gespäicherter Streck fonnt. Wëlls du se recuperéieren oder léiwer ganz vun Ufank un ufänken?';
+  String get recoverTrackDialogBody => 'Et goufen Donnéeë vun enger fréierer, net gespäicherter Streck fonnt. Wëlls du se recuperéieren oder léiwer ganz vun Ufank un ufänken?';
 
   @override
   String get waypointNoGps => 'Waarden op GPS-Signal...';
@@ -1037,9 +992,29 @@ class AppLocalizationsLb extends AppLocalizations {
   String get deleteCurrentTrackTitle => 'Donnéeë läschen?';
 
   @override
-  String get deleteCurrentTrackMessage =>
-      'Wëlls du déi aktuell Track-Donnéeë läschen?';
+  String get deleteCurrentTrackMessage => 'Wëlls du déi aktuell Track-Donnéeë läschen?';
 
   @override
   String get deleteCurrentTrackKeep => 'BEHALEN';
+
+  @override
+  String get alarmsFitaTitle => 'Punkt';
+
+  @override
+  String get alarmsFitaLabel => 'Meter vum Punkt';
+
+  @override
+  String get alarmsFitaSelectMap => 'Op der Kaart wielen';
+
+  @override
+  String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get selectFitaMapTitle => 'Wielen en Punkt';
+
+  @override
+  String get selectFitaMapButton => 'Akzeptéieren';
+
+  @override
+  String get selectFitaMapCancel => 'OFBRIECHEN';
 }

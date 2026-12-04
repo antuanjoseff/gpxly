@@ -409,5 +409,13 @@
 
   "deleteCurrentTrackTitle": "¿Eliminar datos?",
   "deleteCurrentTrackMessage": "¿Quieres eliminar la información actual del track?",
-  "deleteCurrentTrackKeep": "MANTENER"
+  "deleteCurrentTrackKeep": "MANTENER",
+
+  "alarmsFitaTitle": "Hito",
+  "alarmsFitaLabel": "Metros del punto",
+  "alarmsFitaSelectMap": "Selecciona en el mapa",
+  "alarmsFitaNoPoint": "--",
+  "selectFitaMapTitle": "Selecciona un punto",
+  "selectFitaMapButton": "Aceptar",
+  "selectFitaMapCancel": "CANCELAR"
 }

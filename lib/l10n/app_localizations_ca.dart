@@ -21,23 +21,19 @@ class AppLocalizationsCa extends AppLocalizations {
   String get gpsDisabled => 'El GPS està desactivat';
 
   @override
-  String get locationPermissionRequired =>
-      'Cal acceptar permisos de localització';
+  String get locationPermissionRequired => 'Cal acceptar permisos de localització';
 
   @override
   String get exitWarning => 'Prem enrere un altre cop per sortir';
 
   @override
-  String get exitWhileRecording =>
-      'Per sortir, primer cal finalitzar la gravació';
+  String get exitWhileRecording => 'Per sortir, primer cal finalitzar la gravació';
 
   @override
-  String get exitWhileFollowing =>
-      'Per sortir, primer cal finalitzar el seguiment';
+  String get exitWhileFollowing => 'Per sortir, primer cal finalitzar el seguiment';
 
   @override
-  String get exitWhileRecordingAndFollowing =>
-      'Per sortir, primer cal finalitzar la gravació i el seguiment';
+  String get exitWhileRecordingAndFollowing => 'Per sortir, primer cal finalitzar la gravació i el seguiment';
 
   @override
   String get longPressToFinish => 'Mantén premut per finalitzar la gravació';
@@ -64,8 +60,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get recoverTrackTitle => 'Ruta pendent';
 
   @override
-  String get recoverTrackMessage =>
-      'S\'ha detectat una gravació que no es va tancar correctament. Vols continuar-la o començar-ne una de nova?';
+  String get recoverTrackMessage => 'S\'ha detectat una gravació que no es va tancar correctament. Vols continuar-la o començar-ne una de nova?';
 
   @override
   String get discard => 'DESCARTAR';
@@ -86,8 +81,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get importGpxTitle => 'Importar GPX';
 
   @override
-  String get importGpxMessage =>
-      'Ja tens una ruta activa o dades carregades. Vols substituir-les pel fitxer GPX?';
+  String get importGpxMessage => 'Ja tens una ruta activa o dades carregades. Vols substituir-les pel fitxer GPX?';
 
   @override
   String get import => 'IMPORTAR';
@@ -96,8 +90,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get viewModeTitle => 'Mode visualització';
 
   @override
-  String get viewModeMessage =>
-      'Vols entrar en mode visualització? No s\'afegiran punts nous i la gravació quedarà desactivada.';
+  String get viewModeMessage => 'Vols entrar en mode visualització? No s\'afegiran punts nous i la gravació quedarà desactivada.';
 
   @override
   String get no => 'NO';
@@ -115,8 +108,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get locationPermissionTitle => 'Permís de localització';
 
   @override
-  String get locationPermissionMessage =>
-      'L’aplicació no té permisos per accedir a la ubicació. Vols obrir la configuració per donar permisos?';
+  String get locationPermissionMessage => 'L’aplicació no té permisos per accedir a la ubicació. Vols obrir la configuració per donar permisos?';
 
   @override
   String get offTrack => 'T\'estàs allunyant de la ruta';
@@ -149,8 +141,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get gpsDiagnosticMode => 'Mode diagnòstic GPS';
 
   @override
-  String get gpsDiagnosticDescription =>
-      'Registra telemetria detallada. Pot augmentar el consum de bateria.';
+  String get gpsDiagnosticDescription => 'Registra telemetria detallada. Pot augmentar el consum de bateria.';
 
   @override
   String get gpxIncludeExtraData => 'Incloure dades extres al fitxer GPX';
@@ -327,8 +318,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get pendingChangesTitle => 'Canvis pendents';
 
   @override
-  String get pendingChangesMessage =>
-      'Has fet canvis que no has aplicat. Vols aplicar-los abans de tornar al mapa?';
+  String get pendingChangesMessage => 'Has fet canvis que no has aplicat. Vols aplicar-los abans de tornar al mapa?';
 
   @override
   String get settingsApplied => 'Configuració aplicada!';
@@ -352,8 +342,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get reverseTrackTitle => 'Direcció inversa';
 
   @override
-  String get reverseTrackMessage =>
-      'Sembla que estàs seguint el track en direcció inversa. Vols invertir-lo per millorar la navegació?';
+  String get reverseTrackMessage => 'Sembla que estàs seguint el track en direcció inversa. Vols invertir-lo per millorar la navegació?';
 
   @override
   String get reverseTrackConfirm => 'Sí, inverteix';
@@ -404,8 +393,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get stopFollowingTitle => 'Aturar seguiment';
 
   @override
-  String get stopFollowingMessage =>
-      'Vols aturar el seguiment? Es traurà la ruta del mapa.';
+  String get stopFollowingMessage => 'Vols aturar el seguiment? Es traurà la ruta del mapa.';
 
   @override
   String get stopFollowingConfirm => 'ATURAR RUTA';
@@ -435,8 +423,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deleteTrackTitle => 'Eliminar track';
 
   @override
-  String get deleteTrackMessage =>
-      'Estàs segur que vols eliminar aquesta ruta? Aquesta acció no es pot desfer.';
+  String get deleteTrackMessage => 'Estàs segur que vols eliminar aquesta ruta? Aquesta acció no es pot desfer.';
 
   @override
   String get deleteTrackConfirm => 'ELIMINAR';
@@ -463,8 +450,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get gpsOptimizationTitle => 'Optimització GPS';
 
   @override
-  String get gpsOptimizationMessage =>
-      'Per a un seguiment precís, cal activar el mode d\'alta fidelitat. Això pot augmentar el consum de bateria.';
+  String get gpsOptimizationMessage => 'Per a un seguiment precís, cal activar el mode d\'alta fidelitat. Això pot augmentar el consum de bateria.';
 
   @override
   String get confirm => 'CONFIRMAR';
@@ -476,12 +462,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get understood => 'ENTÈS';
 
   @override
-  String get permissionNeededMessage =>
-      'Aquesta aplicació requereix que seleccionis l\'opció \'Permetre sempre\' per poder recollir les dades d\'ubicació durant l\'execució de l\'app. Això permet registrar i fer el seguiment de les teves rutes en temps real, fins i tot quan la tens minimitzada o treballa en segon pla.';
+  String get permissionNeededMessage => 'Aquesta aplicació requereix que seleccionis l\'opció \'Permetre sempre\' per poder recollir les dades d\'ubicació durant l\'execució de l\'app. Això permet registrar i fer el seguiment de les teves rutes en temps real, fins i tot quan la tens minimitzada o treballa en segon pla.';
 
   @override
-  String get notificationPermissionMessage =>
-      'Aquesta aplicació executa un servei en primer pla per garantir un seguiment GPS continu mentre registres la teva ruta. Es mostrarà una notificació persistent per informar-te que l\'aplicació està recopilant dades d\'ubicació de manera activa, evitant que el sistema interrompi el teu viatge.';
+  String get notificationPermissionMessage => 'Aquesta aplicació executa un servei en primer pla per garantir un seguiment GPS continu mentre registres la teva ruta. Es mostrarà una notificació persistent per informar-te que l\'aplicació està recopilant dades d\'ubicació de manera activa, evitant que el sistema interrompi el teu viatge.';
 
   @override
   String get gpxErrorInvalidExtension => 'El fitxer seleccionat no és un GPX';
@@ -531,12 +515,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get alarmsVolume => 'Volum de les alarmes';
 
   @override
-  String get gpsAutoConfigInfo =>
-      'Quan segueixes un track o actives l’alarma per distància, el GPS s’autoconfigura per millorar la precisió.';
+  String get gpsAutoConfigInfo => 'Quan segueixes un track o actives l’alarma per distància, el GPS s’autoconfigura per millorar la precisió.';
 
   @override
-  String get gpsLockedMessage =>
-      'Configuració bloquejada: Seguiment o Alarma activa';
+  String get gpsLockedMessage => 'Configuració bloquejada: Seguiment o Alarma activa';
 
   @override
   String get reasonAlarm => 'Alarma activa';
@@ -575,8 +557,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get howOften => 'Cada quant temps?';
 
   @override
-  String get barometerExplanation =>
-      'El baròmetre es recalibrarà automàticament cada cop que passi aquest temps, sempre que la cobertura GPS sigui bona.';
+  String get barometerExplanation => 'El baròmetre es recalibrarà automàticament cada cop que passi aquest temps, sempre que la cobertura GPS sigui bona.';
 
   @override
   String get statDetailRecordingData => 'Dades de la gravació';
@@ -634,8 +615,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get maxSpeedThreshold => 'Llindar de velocitat';
 
   @override
-  String get maxSpeedThresholdDescription =>
-      'Fins a aquest límit, la velocitat màxima ha de mantenir-se 30 segons. Per sobre, s\'utilitza la velocitat suavitzada.';
+  String get maxSpeedThresholdDescription => 'Fins a aquest límit, la velocitat màxima ha de mantenir-se 30 segons. Per sobre, s\'utilitza la velocitat suavitzada.';
 
   @override
   String get statDistanceSinceWaypoint => 'Distància des de l\'últim waypoint';
@@ -677,8 +657,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get satelliteGeometryMode => 'Geometries';
 
   @override
-  String get satelliteSearching =>
-      'Buscant satèl·lits... Assegura\'t de tenir el GPS actiu exterior.';
+  String get satelliteSearching => 'Buscant satèl·lits... Assegura\'t de tenir el GPS actiu exterior.';
 
   @override
   String get satelliteNoVisible => 'Sense satèl·lits visibles';
@@ -720,8 +699,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deleteWaypointTitle => 'Eliminar fita?';
 
   @override
-  String get deleteWaypointMessage =>
-      'Estàs segur que vols esborrar aquest punt d\'interès definitivament?';
+  String get deleteWaypointMessage => 'Estàs segur que vols esborrar aquest punt d\'interès definitivament?';
 
   @override
   String get deleteConfirm => 'ELIMINAR';
@@ -766,8 +744,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get demManagerTitle => 'Gestor de Cèl·les DEM';
 
   @override
-  String get demManagerDesc =>
-      'Strack Rec descarrega automàticament l\'altitud si hi ha cobertura. Apropa\'t al mapa per guardar manualment fins a 8 zones de 0.2° per utilitzar offline.';
+  String get demManagerDesc => 'Strack Rec descarrega automàticament l\'altitud si hi ha cobertura. Apropa\'t al mapa per guardar manualment fins a 8 zones de 0.2° per utilitzar offline.';
 
   @override
   String get demCellDownloaded => 'Cèl·la descarregada en local';
@@ -779,15 +756,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get demDeleteConfirm => 'Vols eliminar aquesta cèl·la del disc?';
 
   @override
-  String get demLimitReached =>
-      'Sostre assolit. Elimina una cèl·la antiga per baixar-ne una de nova.';
+  String get demLimitReached => 'Sostre assolit. Elimina una cèl·la antiga per baixar-ne una de nova.';
 
   @override
   String get offlineTab => 'Offline';
 
   @override
-  String get offlineTapRegion =>
-      'Toca dins del rectangle per descarregar el mapa de Catalunya per a ús offline.';
+  String get offlineTapRegion => 'Toca dins del rectangle per descarregar el mapa de Catalunya per a ús offline.';
 
   @override
   String offlineTapRegionInfo(String name, String size) {
@@ -798,15 +773,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineDownloadTitle => 'Mapa offline';
 
   @override
-  String get offlineDownloadConfirm =>
-      'Vols descarregar el mapa de Catalunya (~200 MB)? Recomanem fer-ho amb Wi-Fi.';
+  String get offlineDownloadConfirm => 'Vols descarregar el mapa de Catalunya (~200 MB)? Recomanem fer-ho amb Wi-Fi.';
 
   @override
   String get offlineDownloadDone => 'Mapa descarregat correctament';
 
   @override
-  String get offlineDownloadError =>
-      'Error en la descàrrega. Torna-ho a provar.';
+  String get offlineDownloadError => 'Error en la descàrrega. Torna-ho a provar.';
 
   @override
   String get offlineDownloaded => 'Mapa de Catalunya descarregat';
@@ -818,8 +791,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineDelete => 'Eliminar';
 
   @override
-  String get offlineUseAllDownloaded =>
-      'Fes servir els mapes descarregats com a cartografia offline';
+  String get offlineUseAllDownloaded => 'Fes servir els mapes descarregats com a cartografia offline';
 
   @override
   String get offlineModeLabel => 'Activar mode offline';
@@ -828,8 +800,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get onlineLabel => 'En línia';
 
   @override
-  String get offlineEnableAfterDownload =>
-      'Vols activar el mode offline ara per utilitzar el mapa descarregat?';
+  String get offlineEnableAfterDownload => 'Vols activar el mode offline ara per utilitzar el mapa descarregat?';
 
   @override
   String get offlineActivate => 'Activar';
@@ -862,8 +833,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineDownloadInProgress => 'Hi ha una descàrrega en curs';
 
   @override
-  String get offlineExitCancelConfirm =>
-      'Hi ha una descàrrega de cartografia en curs.\n\nSi surts ara, la descàrrega es cancel·larà. Vols cancel·lar-la i sortir?';
+  String get offlineExitCancelConfirm => 'Hi ha una descàrrega de cartografia en curs.\n\nSi surts ara, la descàrrega es cancel·larà. Vols cancel·lar-la i sortir?';
 
   @override
   String get offlineKeepDownloading => 'Continuar descarregant';
@@ -875,8 +845,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineRegionAlreadyGenerated => 'Aquesta zona ja està generada';
 
   @override
-  String get offlineRegionsLoadFailed =>
-      'No s’han pogut carregar les zones generables';
+  String get offlineRegionsLoadFailed => 'No s’han pogut carregar les zones generables';
 
   @override
   String get offlineRegionUnavailable => 'Aquesta zona no es pot generar';
@@ -896,12 +865,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineDownloadedRegionHint => 'Descarregada: toca per eliminar';
 
   @override
-  String get offlineEnableHint =>
-      'Descarrega una zona per activar el mode offline';
+  String get offlineEnableHint => 'Descarrega una zona per activar el mode offline';
 
   @override
-  String get offlineLongPressHint =>
-      'Mantén premut en una zona buida per sol·licitar un mapa';
+  String get offlineLongPressHint => 'Mantén premut en una zona buida per sol·licitar un mapa';
 
   @override
   String offlineRequestConfirm(String regionName) {
@@ -912,8 +879,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get offlineContinue => 'Continuar';
 
   @override
-  String get offlineEmailRequestHint =>
-      'Introdueix el correu electrònic per rebre l’enllaç.';
+  String get offlineEmailRequestHint => 'Introdueix el correu electrònic per rebre l’enllaç.';
 
   @override
   String get offlineEmailLabel => 'Correu electrònic';
@@ -1005,8 +971,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get gpsDisabledAppBar => 'SENSE GPS';
 
   @override
-  String get recoverTrackDialogBody =>
-      'S\'han detectat dades d\'una ruta anterior no guardada. Vols recuperar-la o prefereixes començar-ne una de nova des de zero?';
+  String get recoverTrackDialogBody => 'S\'han detectat dades d\'una ruta anterior no guardada. Vols recuperar-la o prefereixes començar-ne una de nova des de zero?';
 
   @override
   String get waypointNoGps => 'Esperant senyal GPS...';
@@ -1027,9 +992,29 @@ class AppLocalizationsCa extends AppLocalizations {
   String get deleteCurrentTrackTitle => 'Eliminar dades?';
 
   @override
-  String get deleteCurrentTrackMessage =>
-      'Vols eliminar la informació actual del track?';
+  String get deleteCurrentTrackMessage => 'Vols eliminar la informació actual del track?';
 
   @override
   String get deleteCurrentTrackKeep => 'MANTENIR';
+
+  @override
+  String get alarmsFitaTitle => 'Fita';
+
+  @override
+  String get alarmsFitaLabel => 'Metres del punt';
+
+  @override
+  String get alarmsFitaSelectMap => 'Tria al mapa';
+
+  @override
+  String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get selectFitaMapTitle => 'Selecciona un punt';
+
+  @override
+  String get selectFitaMapButton => 'Acceptar';
+
+  @override
+  String get selectFitaMapCancel => 'CANCEL·LAR';
 }

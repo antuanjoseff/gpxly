@@ -22,6 +22,10 @@ class AlarmEngine {
   LatLng? _lastPos;
   double _distanceAccumulated = 0.0;
 
+  // Fita (Waypoint)
+  double _fitaDistance = 0.0;
+  bool _fitaAlarmTriggered = false;
+
   // LÒGICA 1: Desnivell Acumulat (acc)
   double _smoothedAlt = -1.0;
   double _accUp = 0.0;
@@ -95,6 +99,16 @@ class AlarmEngine {
       _checkDistanceAlarm(pos, settings.distanceMeters);
     }
 
+    if (settings.fitaEnabled &&
+        settings.fitaLatitude != null &&
+        settings.fitaLongitude != null) {
+      _checkFitaAlarm(
+        pos,
+        LatLng(settings.fitaLatitude!, settings.fitaLongitude!),
+        settings.fitaMeters,
+      );
+    }
+
     if (gpsAltitude > 0.1) {
       _processAltitudeLogics(gpsAltitude, settings);
     }
@@ -112,6 +126,8 @@ class AlarmEngine {
     _lastCotaFloor = null;
     _lastPlayedCotaMark = null;
     _lastTimeAlarm = DateTime.now();
+    _fitaDistance = 0.0;
+    _fitaAlarmTriggered = false;
   }
 
   void _processAltitudeLogics(double currentAlt, AlarmSettings settings) {
@@ -239,6 +255,7 @@ class AlarmEngine {
         accDownProgress: accDownP.clamp(0.0, 1.0),
         cotaProgress: cotaP.clamp(0.0, 1.0),
         time: timeP.clamp(0.0, 1.0),
+        fitaDistance: _fitaDistance,
       ),
     );
   }
@@ -267,6 +284,21 @@ class AlarmEngine {
             .incrementDistanceAlarmCount();
         _distanceAccumulated = 0;
       }
+    }
+  }
+
+  void _checkFitaAlarm(LatLng currentPos, LatLng fitaPoint, double threshold) {
+    final distance = _distanceBetween(currentPos, fitaPoint);
+    _fitaDistance = distance;
+
+    if (!_fitaAlarmTriggered && distance <= threshold) {
+      sounds.playDistanceAlarm();
+      rootRef
+          .read(alarmSettingsProvider.notifier)
+          .incrementFitaAlarmCount();
+      _fitaAlarmTriggered = true;
+    } else if (_fitaAlarmTriggered && distance > threshold) {
+      _fitaAlarmTriggered = false;
     }
   }
 

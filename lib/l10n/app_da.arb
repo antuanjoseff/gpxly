@@ -408,5 +408,13 @@
 
   "deleteCurrentTrackTitle": "Slet data?",
   "deleteCurrentTrackMessage": "Vil du slette de aktuelle trackoplysninger?",
-  "deleteCurrentTrackKeep": "BEHOLD"
+  "deleteCurrentTrackKeep": "BEHOLD",
+
+  "alarmsFitaTitle": "Vejpunkt",
+  "alarmsFitaLabel": "Meter fra punkt",
+  "alarmsFitaSelectMap": "Vælg på kort",
+  "alarmsFitaNoPoint": "--",
+  "selectFitaMapTitle": "Vælg et punkt",
+  "selectFitaMapButton": "Accepter",
+  "selectFitaMapCancel": "ANNULLER"
 }

@@ -408,5 +408,13 @@
 
 "deleteCurrentTrackTitle": "Donnéeë läschen?",
 "deleteCurrentTrackMessage": "Wëlls du déi aktuell Track-Donnéeë läschen?",
-"deleteCurrentTrackKeep": "BEHALEN"
+"deleteCurrentTrackKeep": "BEHALEN",
+
+"alarmsFitaTitle": "Punkt",
+"alarmsFitaLabel": "Meter vum Punkt",
+"alarmsFitaSelectMap": "Op der Kaart wielen",
+"alarmsFitaNoPoint": "--",
+"selectFitaMapTitle": "Wielen en Punkt",
+"selectFitaMapButton": "Akzeptéieren",
+"selectFitaMapCancel": "OFBRIECHEN"
 }

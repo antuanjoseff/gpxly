@@ -408,5 +408,13 @@
 
 "deleteCurrentTrackTitle": "Gegevens verwijderen?",
 "deleteCurrentTrackMessage": "Wil je de huidige trackgegevens verwijderen?",
-"deleteCurrentTrackKeep": "BEWAREN"
+"deleteCurrentTrackKeep": "BEWAREN",
+
+"alarmsFitaTitle": "Waypoint",
+"alarmsFitaLabel": "Meters van het punt",
+"alarmsFitaSelectMap": "Selecteer op kaart",
+"alarmsFitaNoPoint": "--",
+"selectFitaMapTitle": "Selecteer een punt",
+"selectFitaMapButton": "Accepteren",
+"selectFitaMapCancel": "ANNULEREN"
 }

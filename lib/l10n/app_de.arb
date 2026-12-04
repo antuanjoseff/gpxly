@@ -408,5 +408,13 @@
 
 "deleteCurrentTrackTitle": "Daten löschen?",
 "deleteCurrentTrackMessage": "Möchtest du die aktuellen Track-Daten löschen?",
-"deleteCurrentTrackKeep": "BEIBEHALTEN"
+"deleteCurrentTrackKeep": "BEIBEHALTEN",
+
+"alarmsFitaTitle": "Wegpunkt",
+"alarmsFitaLabel": "Meter vom Punkt",
+"alarmsFitaSelectMap": "Auf Karte auswählen",
+"alarmsFitaNoPoint": "--",
+"selectFitaMapTitle": "Punkt auswählen",
+"selectFitaMapButton": "Akzeptieren",
+"selectFitaMapCancel": "ABBRECHEN"
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
 import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
+import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
+import 'package:strack_rec/screens/fita_waypoint_selection_screen.dart';
 import 'package:strack_rec/services/permissions_service.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 
@@ -259,6 +262,44 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                 .read(alarmEngineProvider)
                                 .sounds
                                 .playTimeAlarm(),
+                            showBottomBorder: true,
+                          ),
+                        ),
+
+                        // 📊 5. FITA (WAYPOINT)
+                        Expanded(
+                          child: _buildFitaAlarmRow(
+                            isActive: settings.fitaEnabled,
+                            triggerCount: settings.fitaAlarmCount,
+                            valueText: settings.fitaLatitude != null &&
+                                    settings.fitaLongitude != null
+                                ? _formatCoordinates(
+                                    settings.fitaLatitude!,
+                                    settings.fitaLongitude!,
+                                  )
+                                : t.alarmsFitaNoPoint,
+                            distanceMeters: settings.fitaMeters,
+                            onToggle: () => _handleToggle(
+                              () => ref
+                                  .read(alarmSettingsProvider.notifier)
+                                  .setFitaAlarm(
+                                    !settings.fitaEnabled,
+                                    settings.fitaMeters,
+                                  ),
+                            ),
+                            onSelectPoint: () => _selectFitaPoint(ref),
+                            onDistanceChanged: (val) => ref
+                                .read(alarmSettingsProvider.notifier)
+                                .setFitaAlarm(
+                                  settings.fitaEnabled,
+                                  val,
+                                ),
+                            onPlaySound: () => ref
+                                .read(alarmEngineProvider)
+                                .sounds
+                                .playDistanceAlarm(),
+                            context: context,
+                            t: t,
                             showBottomBorder: false,
                           ),
                         ),
@@ -272,6 +313,30 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
         ),
       ),
     );
+  }
+
+  String _formatCoordinates(double lat, double lng) {
+    return '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
+  }
+
+  Future<void> _selectFitaPoint(WidgetRef ref) async {
+    final offlineState = ref.watch(offlineMapsProvider);
+    final isOfflineMode = offlineState.enabled && offlineState.hasDownloadedRegions;
+    
+    final result = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (context) => FitaWaypointSelectionScreen(
+          isOfflineMode: isOfflineMode,
+        ),
+      ),
+    );
+
+    if (result != null) {
+      ref
+          .read(alarmSettingsProvider.notifier)
+          .setFitaLocation(result.latitude, result.longitude);
+      HapticFeedback.mediumImpact();
+    }
   }
 
   Widget _buildVolumeControl(
@@ -673,6 +738,362 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                               (value + step).clamp(min, max),
                                             );
                                           },
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFitaAlarmRow({
+    required bool isActive,
+    required int triggerCount,
+    required String valueText,
+    required double distanceMeters,
+    required VoidCallback onToggle,
+    required VoidCallback onSelectPoint,
+    required ValueChanged<double> onDistanceChanged,
+    required VoidCallback onPlaySound,
+    required BuildContext context,
+    required AppLocalizations t,
+    bool showBottomBorder = true,
+  }) {
+    final color = isActive ? AppColors.skyBlueDark : Colors.black87;
+
+    return Container(
+      decoration: showBottomBorder
+          ? BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.grey.shade200, width: 0.5),
+              ),
+            )
+          : null,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: 0.0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.primary.withAlpha(75),
+                        AppColors.primary.withAlpha(38),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: constraints.maxWidth,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: onPlaySound,
+                              behavior: HitTestBehavior.opaque,
+                              child: SizedBox(
+                                width: 46,
+                                height: 46,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Container(
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: isActive
+                                            ? Colors.white
+                                            : const Color(0xFFF2F2F7),
+                                        border: isActive
+                                            ? Border.all(
+                                                color: AppColors.primary
+                                                    .withAlpha(100),
+                                              )
+                                            : null,
+                                      ),
+                                      child: Icon(Icons.location_on,
+                                          size: 22, color: color),
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: 20,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: AppColors.primary,
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.volume_up,
+                                          size: 11,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    t.alarmsFitaTitle,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    isActive ? valueText : "--",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: isActive
+                                          ? AppColors.primary
+                                          : Colors.grey.shade600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            if (isActive) ...[
+                              const SizedBox(width: 8),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.notifications_active_outlined,
+                                    size: 15,
+                                    color: AppColors.primary,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '($triggerCount)',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(width: 10),
+
+                            GestureDetector(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                onToggle();
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 54,
+                                height: 26,
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? AppColors.primary.withAlpha(40)
+                                      : Colors.grey.shade200,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? AppColors.primary
+                                        : Colors.grey.shade300,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Positioned(
+                                      left: 6,
+                                      child: Text(
+                                        "ON",
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          color: isActive
+                                              ? AppColors.primary
+                                              : Colors.transparent,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: 6,
+                                      child: Text(
+                                        "OFF",
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                          color: !isActive
+                                              ? Colors.grey.shade600
+                                              : Colors.transparent,
+                                        ),
+                                      ),
+                                    ),
+                                    AnimatedAlign(
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      curve: Curves.easeInOut,
+                                      alignment: isActive
+                                          ? Alignment.centerRight
+                                          : Alignment.centerLeft,
+                                      child: Container(
+                                        width: 20,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          color: isActive
+                                              ? AppColors.primary
+                                              : Colors.grey.shade500,
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withAlpha(20),
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
+                          alignment: Alignment.topCenter,
+                          child: isActive
+                              ? Column(
+                                  children: [
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        const SizedBox(width: 58),
+                                        Expanded(
+                                          flex: 1,
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 2),
+                                            child: ElevatedButton.icon(
+                                              onPressed: onSelectPoint,
+                                              icon: const Icon(Icons.map,
+                                                  size: 16),
+                                              label: Text(
+                                                t.alarmsFitaSelectMap,
+                                                overflow:
+                                                    TextOverflow.ellipsis,
+                                              ),
+                                              style:
+                                                  ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppColors.primary
+                                                        .withAlpha(40),
+                                                foregroundColor:
+                                                    AppColors.primary,
+                                                padding: const EdgeInsets
+                                                    .symmetric(vertical: 8),
+                                                textStyle: const TextStyle(
+                                                    fontSize: 11),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        Expanded(
+                                          flex: 2,
+                                          child: SliderTheme(
+                                            data: SliderTheme.of(context)
+                                                .copyWith(
+                                              trackHeight: 3,
+                                              thumbShape:
+                                                  const RoundSliderThumbShape(
+                                                    enabledThumbRadius: 6,
+                                                  ),
+                                              overlayShape:
+                                                  const RoundSliderOverlayShape(
+                                                    overlayRadius: 12,
+                                                  ),
+                                              activeTrackColor:
+                                                  AppColors.primary,
+                                              inactiveTrackColor:
+                                                  Colors.grey.shade200,
+                                              thumbColor: AppColors.primary,
+                                            ),
+                                            child: SizedBox(
+                                              height: 24,
+                                              child: Slider(
+                                                value: distanceMeters
+                                                    .clamp(10.0, 500.0),
+                                                min: 10.0,
+                                                max: 500.0,
+                                                divisions: 49,
+                                                onChanged: onDistanceChanged,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                              left: 8, right: 4),
+                                          child: Text(
+                                            '${distanceMeters.toInt()}m',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.primary,
+                                            ),
+                                            textAlign: TextAlign.right,
+                                          ),
                                         ),
                                       ],
                                     ),
