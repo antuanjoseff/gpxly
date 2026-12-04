@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
 import 'package:strack_rec/models/alarm_progress.dart';
 import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
@@ -32,6 +33,10 @@ class PreviewSettings extends AlarmSettingsNotifier {
 
 class PreviewSounds implements TrackSounds {
   final played = <String>[];
+  double? volume;
+
+  @override
+  void setVolume(double value) => volume = value;
 
   @override
   Future<void> playDistanceAlarm() async => played.add('distance');
@@ -54,6 +59,57 @@ class PreviewSounds implements TrackSounds {
 }
 
 void main() {
+  testWidgets('alarm volume is adjustable from the page body', (tester) async {
+    SharedPreferences.setMockInitialValues({'alarm_volume': 0.75});
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final sounds = PreviewSounds();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          alarmEngineProvider.overrideWith(
+            (ref) => AlarmEngine(ref, sounds: sounds),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AlarmSettingsTab(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final appBar = find.byType(Scaffold);
+    final slider = find.byType(Slider).first;
+    expect(find.byType(Slider), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.byType(Slider)),
+      findsNothing,
+    );
+    expect(find.byType(Scrollable), findsNothing);
+    expect(
+      find.descendant(of: appBar, matching: find.text('75%')),
+      findsOneWidget,
+    );
+    expect(sounds.volume, 0.75);
+    expect(tester.takeException(), isNull);
+
+    await tester.tapAt(tester.getCenter(slider));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: appBar, matching: find.text('50%')),
+      findsOneWidget,
+    );
+    expect(sounds.volume, 0.5);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('alarm_volume'), 0.5);
+  });
+
   for (final enabled in [false, true]) {
     testWidgets('each alarm icon previews its sound when enabled=$enabled', (
       tester,
@@ -91,7 +147,14 @@ void main() {
       final expected = ['distance', 'cota', 'ascent', 'descent', 'time'];
       for (var i = 0; i < icons.length; i++) {
         await tester.tapAt(tester.getCenter(find.byIcon(icons[i])));
-        final speakerIcon = find.byIcon(Icons.volume_up).at(i + 1);
+        final speakerIcon = find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Icon &&
+                  widget.icon == Icons.volume_up &&
+                  widget.size == 11,
+            )
+            .at(i);
         final speaker = tester.getCenter(speakerIcon);
         final badge = find
             .ancestor(of: speakerIcon, matching: find.byType(Container))
@@ -147,10 +210,10 @@ void main() {
         (widget) =>
             widget is FractionallySizedBox && widget.child is DecoratedBox,
       );
-      expect(backgrounds, findsNWidgets(5));
+      expect(backgrounds, findsNWidgets(6));
       final expected = enabled
-          ? [0.0, 0.25, 0.5, 0.75, 1.0]
-          : List.filled(5, 0.0);
+          ? [0.0, 0.25, 0.5, 0.75, 1.0, 0.0]
+          : List.filled(6, 0.0);
       for (var i = 0; i < expected.length; i++) {
         final background = backgrounds.at(i);
         final fill = find.descendant(
@@ -226,7 +289,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < 6; i++) {
         final fill = find.descendant(
           of: backgrounds.at(i),
           matching: find.byType(DecoratedBox),

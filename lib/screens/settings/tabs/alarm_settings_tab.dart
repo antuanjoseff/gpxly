@@ -58,11 +58,8 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 🔊 CONTROL DE VOLUMEN (Cápsula independiente y fija superior)
               _buildVolumeControl(context, ref, t, settings.volume),
-
-              const SizedBox(height: 14),
-
+              const SizedBox(height: 8),
               Text(
                 t.alarms.toUpperCase(),
                 style: TextStyle(
@@ -271,7 +268,8 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           child: _buildFitaAlarmRow(
                             isActive: settings.fitaEnabled,
                             triggerCount: settings.fitaAlarmCount,
-                            valueText: settings.fitaLatitude != null &&
+                            valueText:
+                                settings.fitaLatitude != null &&
                                     settings.fitaLongitude != null
                                 ? _formatCoordinates(
                                     settings.fitaLatitude!,
@@ -290,10 +288,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                             onSelectPoint: () => _selectFitaPoint(ref),
                             onDistanceChanged: (val) => ref
                                 .read(alarmSettingsProvider.notifier)
-                                .setFitaAlarm(
-                                  settings.fitaEnabled,
-                                  val,
-                                ),
+                                .setFitaAlarm(settings.fitaEnabled, val),
                             onPlaySound: () => ref
                                 .read(alarmEngineProvider)
                                 .sounds
@@ -320,13 +315,18 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
   }
 
   Future<void> _selectFitaPoint(WidgetRef ref) async {
-    final offlineState = ref.watch(offlineMapsProvider);
-    final isOfflineMode = offlineState.enabled && offlineState.hasDownloadedRegions;
-    
+    final isOfflineMode = ref.read(offlineMapsProvider).enabled;
+    final settings = ref.read(alarmSettingsProvider);
+    final saved =
+        settings.fitaLatitude != null && settings.fitaLongitude != null
+        ? LatLng(settings.fitaLatitude!, settings.fitaLongitude!)
+        : null;
+
     final result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         builder: (context) => FitaWaypointSelectionScreen(
           isOfflineMode: isOfflineMode,
+          initialPoint: saved,
         ),
       ),
     );
@@ -348,7 +348,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     final percentage = (volume * 100).round();
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -362,56 +362,41 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
       ),
       child: Row(
         children: [
-          Icon(Icons.volume_up, color: AppColors.primary, size: 26),
-          const SizedBox(width: 16),
+          Icon(Icons.volume_up, color: AppColors.primary, size: 24),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  t.alarmsVolume,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 4,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                tickMarkShape: SliderTickMarkShape.noTickMark,
+                activeTrackColor: AppColors.primary,
+                inactiveTrackColor: AppColors.primary.withAlpha(30),
+                thumbColor: AppColors.primary,
+              ),
+              child: Semantics(
+                label: t.alarmsVolume,
+                child: Slider(
+                  value: volume,
+                  min: 0.0,
+                  max: 1.0,
+                  divisions: 100,
+                  onChanged: (value) =>
+                      ref.read(alarmSettingsProvider.notifier).setVolume(value),
                 ),
-                Text(
-                  '$percentage%',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 3,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 8,
-                    ),
-                    overlayShape: const RoundSliderOverlayShape(
-                      overlayRadius: 14,
-                    ),
-                    activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: AppColors.primary.withAlpha(30),
-                    thumbColor: AppColors.primary,
-                  ),
-                  child: SizedBox(
-                    height: 28,
-                    child: Slider(
-                      value: volume,
-                      min: 0.0,
-                      max: 1.0,
-                      divisions: 20,
-                      onChanged: (value) => ref
-                          .read(alarmSettingsProvider.notifier)
-                          .setVolume(value),
-                    ),
-                  ),
-                ),
-              ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 44,
+            child: Text(
+              '$percentage%',
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: Colors.grey.shade700,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -838,8 +823,11 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                               )
                                             : null,
                                       ),
-                                      child: Icon(Icons.location_on,
-                                          size: 22, color: color),
+                                      child: Icon(
+                                        Icons.location_on,
+                                        size: 22,
+                                        color: color,
+                                      ),
                                     ),
                                     Positioned(
                                       right: 0,
@@ -900,25 +888,17 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                             ),
 
                             if (isActive) ...[
-                              const SizedBox(width: 8),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.notifications_active_outlined,
-                                    size: 15,
-                                    color: AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    '($triggerCount)',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(width: 4),
+                              IconButton(
+                                icon: const Icon(Icons.map_outlined, size: 22),
+                                color: AppColors.primary,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 36,
+                                  minHeight: 36,
+                                ),
+                                tooltip: t.alarmsFitaSelectMap,
+                                onPressed: onSelectPoint,
                               ),
                             ],
                             const SizedBox(width: 10),
@@ -1018,41 +998,22 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                     Row(
                                       children: [
                                         const SizedBox(width: 58),
-                                        Expanded(
-                                          flex: 1,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 2),
-                                            child: ElevatedButton.icon(
-                                              onPressed: onSelectPoint,
-                                              icon: const Icon(Icons.map,
-                                                  size: 16),
-                                              label: Text(
-                                                t.alarmsFitaSelectMap,
-                                                overflow:
-                                                    TextOverflow.ellipsis,
+                                        _buildStepButton(
+                                          icon: Icons.remove,
+                                          enabled: distanceMeters > 10.0,
+                                          onPressed: () {
+                                            HapticFeedback.lightImpact();
+                                            onDistanceChanged(
+                                              (distanceMeters - 10.0).clamp(
+                                                10.0,
+                                                500.0,
                                               ),
-                                              style:
-                                                  ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    AppColors.primary
-                                                        .withAlpha(40),
-                                                foregroundColor:
-                                                    AppColors.primary,
-                                                padding: const EdgeInsets
-                                                    .symmetric(vertical: 8),
-                                                textStyle: const TextStyle(
-                                                    fontSize: 11),
-                                              ),
-                                            ),
-                                          ),
+                                            );
+                                          },
                                         ),
-
                                         Expanded(
-                                          flex: 2,
                                           child: SliderTheme(
-                                            data: SliderTheme.of(context)
-                                                .copyWith(
+                                            data: SliderTheme.of(context).copyWith(
                                               trackHeight: 3,
                                               thumbShape:
                                                   const RoundSliderThumbShape(
@@ -1071,8 +1032,10 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                             child: SizedBox(
                                               height: 24,
                                               child: Slider(
-                                                value: distanceMeters
-                                                    .clamp(10.0, 500.0),
+                                                value: distanceMeters.clamp(
+                                                  10.0,
+                                                  500.0,
+                                                ),
                                                 min: 10.0,
                                                 max: 500.0,
                                                 divisions: 49,
@@ -1082,9 +1045,24 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                           ),
                                         ),
 
+                                        _buildStepButton(
+                                          icon: Icons.add,
+                                          enabled: distanceMeters < 500.0,
+                                          onPressed: () {
+                                            HapticFeedback.lightImpact();
+                                            onDistanceChanged(
+                                              (distanceMeters + 10.0).clamp(
+                                                10.0,
+                                                500.0,
+                                              ),
+                                            );
+                                          },
+                                        ),
                                         Padding(
                                           padding: const EdgeInsets.only(
-                                              left: 8, right: 4),
+                                            left: 8,
+                                            right: 4,
+                                          ),
                                           child: Text(
                                             '${distanceMeters.toInt()}m',
                                             style: TextStyle(

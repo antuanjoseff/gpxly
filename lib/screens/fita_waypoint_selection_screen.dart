@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
+import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
 import 'package:strack_rec/screens/main_map/widgets/map_selection_reticle.dart';
+import 'package:strack_rec/services/offline_maps_service.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 
 class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
   final bool isOfflineMode;
+  final LatLng? initialPoint;
 
   const FitaWaypointSelectionScreen({
     super.key,
     this.isOfflineMode = false,
+    this.initialPoint,
   });
 
   @override
@@ -21,8 +26,43 @@ class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
 class _FitaWaypointSelectionScreenState
     extends ConsumerState<FitaWaypointSelectionScreen> {
   MapLibreMapController? mapController;
-  bool styleInitialized = false;
-  LatLng? selectedPoint;
+  String? _styleString;
+  String? _pendingOfflineStyle;
+  LatLng _initialTarget = const LatLng(41.9794, 2.8214);
+  LatLng? _center;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    final saved = widget.initialPoint;
+    if (saved != null) {
+      _initialTarget = saved;
+    } else {
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null) {
+          _initialTarget = LatLng(last.latitude, last.longitude);
+        }
+      } catch (_) {}
+    }
+
+    // Igual que el mapa principal: en offline es crea amb l'estil online i
+    // s'hi aplica l'offline un cop carregat, per evitar crashes del renderer.
+    final String style;
+    if (widget.isOfflineMode) {
+      _pendingOfflineStyle = await OfflineMapsService.instance
+          .buildOfflineStyle(ref.read(offlineMapsProvider).downloadedRegionIds);
+      style = 'assets/osm_style.json';
+    } else {
+      style = await OfflineMapsService.instance.buildOnlineStyle();
+    }
+    if (!mounted) return;
+    setState(() => _styleString = style);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,16 +85,21 @@ class _FitaWaypointSelectionScreenState
       body: Stack(
         children: [
           // Map
-          if (styleInitialized)
+          if (_styleString == null)
+            const Center(child: CircularProgressIndicator())
+          else
             MapLibreMap(
-              styleString: _getMapStyle(),
-              onMapCreated: _onMapCreated,
+              styleString: _styleString!,
+              onMapCreated: (c) => mapController = c,
               onStyleLoadedCallback: _onStyleLoadedCallback,
-              initialCameraPosition: const CameraPosition(
-                target: LatLng(42.3601, -71.0589),
+              onCameraIdle: _onCameraIdle,
+              initialCameraPosition: CameraPosition(
+                target: _initialTarget,
                 zoom: 13.0,
               ),
-              trackCameraPosition: false,
+              trackCameraPosition: true,
+              compassEnabled: false,
+              tiltGesturesEnabled: false,
               myLocationEnabled: false,
             ),
 
@@ -68,38 +113,41 @@ class _FitaWaypointSelectionScreenState
           ),
 
           // Bottom buttons
-          Positioned(
-            bottom: 24,
-            left: 16,
-            right: 16,
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                    label: Text(t.selectFitaMapCancel),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey.shade600,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                        label: Text(t.selectFitaMapCancel),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.grey.shade600,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _selectPoint(),
-                    icon: const Icon(Icons.check),
-                    label: Text(t.selectFitaMapButton),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _selectPoint(),
+                        icon: const Icon(Icons.check),
+                        label: Text(t.selectFitaMapButton),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
 
@@ -137,29 +185,22 @@ class _FitaWaypointSelectionScreenState
     );
   }
 
-  String _getMapStyle() {
-    if (widget.isOfflineMode) {
-      return 'assets/maps/offline_map_style.json';
+  Future<void> _onStyleLoadedCallback() async {
+    final pending = _pendingOfflineStyle;
+    if (pending != null && mapController != null) {
+      _pendingOfflineStyle = null;
+      await mapController!.setStyle(pending);
     }
-    return 'https://tile.openstreetmap.org/style.json';
   }
 
-  void _onMapCreated(MapLibreMapController controller) {
-    mapController = controller;
-  }
-
-  void _onStyleLoadedCallback() {
-    setState(() {
-      styleInitialized = true;
-    });
+  void _onCameraIdle() {
+    final target = mapController?.cameraPosition?.target;
+    if (target != null && mounted) setState(() => _center = target);
   }
 
   String _formatCoordinates() {
-    if (mapController == null || mapController!.cameraPosition == null) {
-      return '--';
-    }
-
-    final target = mapController!.cameraPosition!.target;
+    final target = _center ?? mapController?.cameraPosition?.target;
+    if (target == null) return '--';
     return '${target.latitude.toStringAsFixed(4)}, ${target.longitude.toStringAsFixed(4)}';
   }
 
@@ -167,8 +208,7 @@ class _FitaWaypointSelectionScreenState
     if (mapController == null) return;
 
     // Get the center of the map (where the reticle is pointing)
-    final target = mapController!.cameraPosition?.target ??
-        const LatLng(42.3601, -71.0589);
+    final target = mapController!.cameraPosition?.target ?? _initialTarget;
 
     Navigator.of(context).pop<LatLng>(target);
   }
