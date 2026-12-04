@@ -33,40 +33,21 @@ class FitaAlarmIcon extends StatelessWidget {
                     ? Border.all(color: AppColors.primary.withAlpha(100))
                     : null,
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    bottom: 7,
-                    child: Container(
-                      width: 25,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.black87, width: 1.5),
+              child: const CustomPaint(
+                painter: _ProximityWavesPainter(),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 5,
+                      child: Icon(
+                        Icons.location_on,
+                        size: 22,
+                        color: Colors.black87,
                       ),
                     ),
-                  ),
-                  Positioned(
-                    bottom: 9,
-                    child: Container(
-                      width: 14,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.black87, width: 1.5),
-                      ),
-                    ),
-                  ),
-                  const Positioned(
-                    top: 5,
-                    child: Icon(
-                      Icons.location_on,
-                      size: 22,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -92,4 +73,41 @@ class FitaAlarmIcon extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ProximityWavesPainter extends CustomPainter {
+  const _ProximityWavesPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black87
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+
+    final centerX = size.width / 2;
+    final baseY = size.height * 0.72;
+    canvas.drawArc(
+      Rect.fromCenter(center: Offset(centerX, baseY), width: 17, height: 6.5),
+      -0.65,
+      4.44,
+      false,
+      paint,
+    );
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(centerX, baseY + 1.5),
+        width: 28,
+        height: 11,
+      ),
+      -0.55,
+      4.24,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ProximityWavesPainter oldDelegate) => false;
 }
