@@ -12,9 +12,10 @@ import 'package:strack_rec/notifiers/helpers/track_sounds.dart';
 import 'package:strack_rec/screens/settings/tabs/alarm_settings_tab.dart';
 
 class PreviewSettings extends AlarmSettingsNotifier {
-  PreviewSettings(this.enabled);
+  PreviewSettings(this.enabled, {this.fitaEnabled = false});
 
   final bool enabled;
+  final bool fitaEnabled;
 
   @override
   AlarmSettings build() => AlarmSettings(
@@ -23,6 +24,7 @@ class PreviewSettings extends AlarmSettingsNotifier {
     accEnabled: enabled,
     accDownEnabled: enabled,
     timeEnabled: enabled,
+    fitaEnabled: fitaEnabled,
   );
 
   @override
@@ -59,6 +61,76 @@ class PreviewSounds implements TrackSounds {
 }
 
 void main() {
+  for (final enabled in [false, true]) {
+    testWidgets('fita icon matches other alarm icons when enabled=$enabled', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            alarmSettingsProvider.overrideWith(
+              () => PreviewSettings(enabled, fitaEnabled: enabled),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AlarmSettingsTab(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder iconArea(IconData icon) => find
+          .ancestor(
+            of: find.byIcon(icon),
+            matching: find.byType(GestureDetector),
+          )
+          .first;
+
+      final distanceSize = tester.getRect(iconArea(Icons.route)).size;
+      final fitaSize = tester.getRect(iconArea(Icons.location_on)).size;
+      expect(fitaSize.width, closeTo(distanceSize.width, 0.01));
+      expect(fitaSize.height, closeTo(distanceSize.height, 0.01));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('fita slider appears with the standard alarm controls', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          alarmSettingsProvider.overrideWith(
+            () => PreviewSettings(false, fitaEnabled: true),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AlarmSettingsTab(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Slider), findsNWidgets(2));
+    expect(find.byIcon(Icons.remove), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('alarm volume is adjustable from the page body', (tester) async {
     SharedPreferences.setMockInitialValues({'alarm_volume': 0.75});
     tester.view.physicalSize = const Size(320, 568);
@@ -139,12 +211,20 @@ void main() {
 
       final icons = [
         Icons.route,
+        Icons.location_on,
         Icons.height_outlined,
         Icons.trending_up,
         Icons.trending_down,
         Icons.timer,
       ];
-      final expected = ['distance', 'cota', 'ascent', 'descent', 'time'];
+      final expected = [
+        'distance',
+        'distance',
+        'cota',
+        'ascent',
+        'descent',
+        'time',
+      ];
       for (var i = 0; i < icons.length; i++) {
         await tester.tapAt(tester.getCenter(find.byIcon(icons[i])));
         final speakerIcon = find
@@ -212,7 +292,7 @@ void main() {
       );
       expect(backgrounds, findsNWidgets(6));
       final expected = enabled
-          ? [0.0, 0.25, 0.5, 0.75, 1.0, 0.0]
+          ? [0.0, 0.0, 0.25, 0.5, 0.75, 1.0]
           : List.filled(6, 0.0);
       for (var i = 0; i < expected.length; i++) {
         final background = backgrounds.at(i);

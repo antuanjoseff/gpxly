@@ -6,6 +6,7 @@ import 'package:strack_rec/l10n/app_localizations.dart';
 import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
 import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
 import 'package:strack_rec/screens/fita_waypoint_selection_screen.dart';
+import 'package:strack_rec/screens/settings/widgets/fita_alarm_icon.dart';
 import 'package:strack_rec/services/permissions_service.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 
@@ -125,7 +126,46 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           ),
                         ),
 
-                        // 📊 2. COTA (ALTITUD ABSOLUTA)
+                        // 📊 2. FITA (WAYPOINT)
+                        Expanded(
+                          child: _buildFitaAlarmRow(
+                            isActive: settings.fitaEnabled,
+                            triggerCount: settings.fitaAlarmCount,
+                            valueText:
+                                settings.fitaLatitude != null &&
+                                    settings.fitaLongitude != null
+                                ? _formatCoordinates(
+                                    settings.fitaLatitude!,
+                                    settings.fitaLongitude!,
+                                  )
+                                : t.alarmsFitaNoPoint,
+                            hasPoint:
+                                settings.fitaLatitude != null &&
+                                settings.fitaLongitude != null,
+                            distanceMeters: settings.fitaMeters,
+                            onToggle: () => _handleToggle(
+                              () => ref
+                                  .read(alarmSettingsProvider.notifier)
+                                  .setFitaAlarm(
+                                    !settings.fitaEnabled,
+                                    settings.fitaMeters,
+                                  ),
+                            ),
+                            onSelectPoint: () => _selectFitaPoint(ref),
+                            onDistanceChanged: (val) => ref
+                                .read(alarmSettingsProvider.notifier)
+                                .setFitaAlarm(settings.fitaEnabled, val),
+                            onPlaySound: () => ref
+                                .read(alarmEngineProvider)
+                                .sounds
+                                .playDistanceAlarm(),
+                            context: context,
+                            t: t,
+                            showBottomBorder: true,
+                          ),
+                        ),
+
+                        // 📊 3. COTA (ALTITUD ABSOLUTA)
                         Expanded(
                           child: _buildRowAlarm(
                             isActive: settings.cotaEnabled,
@@ -160,7 +200,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           ),
                         ),
 
-                        // 📊 3. DESNIVEL ACUMULADO
+                        // 📊 4. DESNIVEL ACUMULADO
                         Expanded(
                           child: _buildRowAlarm(
                             isActive: settings.accEnabled,
@@ -193,7 +233,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           ),
                         ),
 
-                        // 📊 3b. DESNIVEL NEGATIVO
+                        // 📊 4b. DESNIVEL NEGATIVO
                         Expanded(
                           child: _buildRowAlarm(
                             isActive: settings.accDownEnabled,
@@ -226,7 +266,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                           ),
                         ),
 
-                        // 📊 4. TIEMPO
+                        // 📊 5. TIEMPO
                         Expanded(
                           child: _buildRowAlarm(
                             isActive: settings.timeEnabled,
@@ -260,42 +300,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                 .sounds
                                 .playTimeAlarm(),
                             showBottomBorder: true,
-                          ),
-                        ),
-
-                        // 📊 5. FITA (WAYPOINT)
-                        Expanded(
-                          child: _buildFitaAlarmRow(
-                            isActive: settings.fitaEnabled,
-                            triggerCount: settings.fitaAlarmCount,
-                            valueText:
-                                settings.fitaLatitude != null &&
-                                    settings.fitaLongitude != null
-                                ? _formatCoordinates(
-                                    settings.fitaLatitude!,
-                                    settings.fitaLongitude!,
-                                  )
-                                : t.alarmsFitaNoPoint,
-                            distanceMeters: settings.fitaMeters,
-                            onToggle: () => _handleToggle(
-                              () => ref
-                                  .read(alarmSettingsProvider.notifier)
-                                  .setFitaAlarm(
-                                    !settings.fitaEnabled,
-                                    settings.fitaMeters,
-                                  ),
-                            ),
-                            onSelectPoint: () => _selectFitaPoint(ref),
-                            onDistanceChanged: (val) => ref
-                                .read(alarmSettingsProvider.notifier)
-                                .setFitaAlarm(settings.fitaEnabled, val),
-                            onPlaySound: () => ref
-                                .read(alarmEngineProvider)
-                                .sounds
-                                .playDistanceAlarm(),
-                            context: context,
-                            t: t,
-                            showBottomBorder: false,
                           ),
                         ),
                       ],
@@ -746,6 +750,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     required bool isActive,
     required int triggerCount,
     required String valueText,
+    required bool hasPoint,
     required double distanceMeters,
     required VoidCallback onToggle,
     required VoidCallback onSelectPoint,
@@ -755,8 +760,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     required AppLocalizations t,
     bool showBottomBorder = true,
   }) {
-    final color = isActive ? AppColors.skyBlueDark : Colors.black87;
-
     return Container(
       decoration: showBottomBorder
           ? BoxDecoration(
@@ -798,61 +801,9 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                       children: [
                         Row(
                           children: [
-                            GestureDetector(
-                              onTap: onPlaySound,
-                              behavior: HitTestBehavior.opaque,
-                              child: SizedBox(
-                                width: 46,
-                                height: 46,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: isActive
-                                            ? Colors.white
-                                            : const Color(0xFFF2F2F7),
-                                        border: isActive
-                                            ? Border.all(
-                                                color: AppColors.primary
-                                                    .withAlpha(100),
-                                              )
-                                            : null,
-                                      ),
-                                      child: Icon(
-                                        Icons.location_on,
-                                        size: 22,
-                                        color: color,
-                                      ),
-                                    ),
-                                    Positioned(
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        width: 20,
-                                        height: 20,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: AppColors.primary,
-                                          border: Border.all(
-                                            color: Colors.white,
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.volume_up,
-                                          size: 11,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                            FitaAlarmIcon(
+                              isActive: isActive,
+                              onPlaySound: onPlaySound,
                             ),
                             const SizedBox(width: 12),
 
@@ -871,14 +822,28 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  Text(
-                                    isActive ? valueText : "--",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: isActive
-                                          ? AppColors.primary
-                                          : Colors.grey.shade600,
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: isActive ? valueText : "--",
+                                          style: TextStyle(
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                        if (isActive && hasPoint)
+                                          TextSpan(
+                                            text:
+                                                ' · < ${_formatDistance(distanceMeters)}',
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                      ],
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -886,21 +851,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                 ],
                               ),
                             ),
-
-                            if (isActive) ...[
-                              const SizedBox(width: 4),
-                              IconButton(
-                                icon: const Icon(Icons.map_outlined, size: 22),
-                                color: AppColors.primary,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 36,
-                                  minHeight: 36,
-                                ),
-                                tooltip: t.alarmsFitaSelectMap,
-                                onPressed: onSelectPoint,
-                              ),
-                            ],
                             const SizedBox(width: 10),
 
                             GestureDetector(
@@ -1058,21 +1008,27 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                             );
                                           },
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 8,
-                                            right: 4,
-                                          ),
-                                          child: Text(
-                                            '${distanceMeters.toInt()}m',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.primary,
+                                        if (isActive)
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.map_outlined,
+                                              size: 22,
                                             ),
-                                            textAlign: TextAlign.right,
+                                            color: AppColors.primary,
+                                            padding: EdgeInsets.zero,
+                                            style: IconButton.styleFrom(
+                                              minimumSize: const Size(24, 24),
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            constraints: const BoxConstraints(
+                                              minWidth: 24,
+                                              minHeight: 24,
+                                            ),
+                                            tooltip: t.alarmsFitaSelectMap,
+                                            onPressed: onSelectPoint,
                                           ),
-                                        ),
                                       ],
                                     ),
                                   ],
