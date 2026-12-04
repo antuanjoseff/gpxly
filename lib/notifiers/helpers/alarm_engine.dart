@@ -74,6 +74,17 @@ class AlarmEngine {
     _resetInternalState();
   }
 
+  void resetDistance() {
+    _lastPos = null;
+    _distanceAccumulated = 0.0;
+    _emitProgress();
+  }
+
+  void resetTime() {
+    _lastTimeAlarm = DateTime.now();
+    _emitProgress();
+  }
+
   // ✅ ADAPTAT: Adaptat per rebre la nova estructura atòmica d'usuari de la branca
   void _onUserPositionIncoming(UserPosition userGps) {
     final pos = userGps.position;

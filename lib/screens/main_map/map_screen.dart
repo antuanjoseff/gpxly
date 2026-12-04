@@ -803,25 +803,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       try {
         if (recState != RecordingState.recording) {
-          // Canviem ! per ?. per a màxima seguretat de punters
-          await mapController?.setGeoJsonSource("user_location", {
-            "type": "FeatureCollection",
-            "features": [
-              {
-                "type": "Feature",
-                "geometry": {
-                  "type": "Point",
-                  "coordinates": [
-                    next.position.longitude,
-                    next.position.latitude,
-                  ],
-                },
-              },
-            ],
-          });
-
-          // 🛡️ Re-comprovem abans d'animar la posició de l'usuari
-          if (!mounted) return;
           final isForeground =
               WidgetsBinding.instance.lifecycleState ==
               AppLifecycleState.resumed;

@@ -168,12 +168,45 @@ void main() {
       expect(tester.takeException(), isNull);
 
       if (enabled) {
+        final minus = find.ancestor(
+          of: find.byIcon(Icons.remove).first,
+          matching: find.byType(IconButton),
+        );
+        final plus = find.ancestor(
+          of: find.byIcon(Icons.add).first,
+          matching: find.byType(IconButton),
+        );
+        expect(
+          tester.getTopLeft(minus).dx,
+          closeTo(tester.getTopLeft(find.text('100 m').first).dx, 0.01),
+        );
+        for (final finder in [minus, plus]) {
+          final button = tester.widget<IconButton>(finder);
+          final isDisabled = button.onPressed == null;
+          final states = isDisabled ? {WidgetState.disabled} : <WidgetState>{};
+          expect(
+            button.style!.backgroundColor!.resolve(states),
+            isDisabled
+                ? Colors.grey.shade100
+                : const Color(0xFF4A90E2).withAlpha(20),
+          );
+          expect(
+            button.style!.foregroundColor!.resolve(states),
+            isDisabled ? Colors.grey.shade400 : const Color(0xFF4A90E2),
+          );
+          expect(button.style!.shape!.resolve(states), isA<CircleBorder>());
+        }
+        expect(tester.widget<IconButton>(minus).onPressed, isNull);
+
         await tester.tap(find.byIcon(Icons.add).first);
         await tester.pump();
         final container = ProviderScope.containerOf(
           tester.element(find.byType(AlarmSettingsTab)),
         );
         expect(container.read(alarmSettingsProvider).distanceMeters, 200);
+        await tester.tap(find.byIcon(Icons.remove).first);
+        await tester.pump();
+        expect(container.read(alarmSettingsProvider).distanceMeters, 100);
       }
 
       tester.view.physicalSize = const Size(320, 568);

@@ -74,7 +74,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
               // 📦 CONTENEDOR PRINCIPAL DE ALARMAS (Flexible sin provocar scroll)
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -260,6 +259,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                 .read(alarmEngineProvider)
                                 .sounds
                                 .playTimeAlarm(),
+                            showBottomBorder: false,
                           ),
                         ),
                       ],
@@ -368,15 +368,18 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     required ValueChanged<double> onChanged,
     required VoidCallback onToggle,
     required VoidCallback onPlaySound,
+    bool showBottomBorder = true,
   }) {
     final color = isActive ? AppColors.skyBlueDark : Colors.black87;
 
     return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.shade200, width: 0.5),
-        ),
-      ),
+      decoration: showBottomBorder
+          ? BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.grey.shade200, width: 0.5),
+              ),
+            )
+          : null,
       child: Stack(
         children: [
           Positioned.fill(
@@ -613,35 +616,17 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                     const SizedBox(height: 2),
                                     Row(
                                       children: [
+                                        const SizedBox(width: 58),
                                         // 1.- Botón Menos Rápido
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.remove,
-                                            size: 16,
-                                          ),
-                                          color: AppColors.primary,
-                                          disabledColor: Colors.grey.shade300,
-                                          padding: EdgeInsets.zero,
-                                          style: IconButton.styleFrom(
-                                            minimumSize: const Size(28, 28),
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          constraints: const BoxConstraints(
-                                            minWidth: 28,
-                                            minHeight: 28,
-                                          ),
-                                          onPressed: isActive && value > min
-                                              ? () {
-                                                  HapticFeedback.lightImpact();
-                                                  onChanged(
-                                                    (value - step).clamp(
-                                                      min,
-                                                      max,
-                                                    ),
-                                                  );
-                                                }
-                                              : null,
+                                        _buildStepButton(
+                                          icon: Icons.remove,
+                                          enabled: isActive && value > min,
+                                          onPressed: () {
+                                            HapticFeedback.lightImpact();
+                                            onChanged(
+                                              (value - step).clamp(min, max),
+                                            );
+                                          },
                                         ),
 
                                         // 2.- Slider Adaptativo
@@ -679,31 +664,15 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                         ),
 
                                         // 3.- Botón Más Rápido
-                                        IconButton(
-                                          icon: const Icon(Icons.add, size: 16),
-                                          color: AppColors.primary,
-                                          disabledColor: Colors.grey.shade300,
-                                          padding: EdgeInsets.zero,
-                                          style: IconButton.styleFrom(
-                                            minimumSize: const Size(28, 28),
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          constraints: const BoxConstraints(
-                                            minWidth: 28,
-                                            minHeight: 28,
-                                          ),
-                                          onPressed: isActive && value < max
-                                              ? () {
-                                                  HapticFeedback.lightImpact();
-                                                  onChanged(
-                                                    (value + step).clamp(
-                                                      min,
-                                                      max,
-                                                    ),
-                                                  );
-                                                }
-                                              : null,
+                                        _buildStepButton(
+                                          icon: Icons.add,
+                                          enabled: isActive && value < max,
+                                          onPressed: () {
+                                            HapticFeedback.lightImpact();
+                                            onChanged(
+                                              (value + step).clamp(min, max),
+                                            );
+                                          },
                                         ),
                                       ],
                                     ),
@@ -720,6 +689,35 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStepButton({
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      icon: Icon(icon, size: 14),
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        foregroundColor: AppColors.primary,
+        backgroundColor: AppColors.primary.withAlpha(20),
+        disabledForegroundColor: Colors.grey.shade400,
+        disabledBackgroundColor: Colors.grey.shade100,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: enabled
+                ? AppColors.primary.withAlpha(50)
+                : Colors.grey.shade300,
+            width: 0.8,
+          ),
+        ),
+        minimumSize: const Size(22, 22),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+      onPressed: enabled ? onPressed : null,
     );
   }
 

@@ -28,6 +28,7 @@ class LocationNotifier extends Notifier<UserPosition?> {
   bool _heartbeatRefreshInProgress = false;
   int _heartbeatSoftAttempts = 0;
   int _processedGpsPointCount = 0;
+  int _lastPublishedPointNumber = 0;
   int _gpsProcessingInFlight = 0;
 
   static const Duration _gpsSilenceThreshold = Duration(seconds: 30);
@@ -281,6 +282,13 @@ class LocationNotifier extends Notifier<UserPosition?> {
       // Passem la velocitat del satèl·lit real perquè el baròmetre recalculi el seu període
       ref.read(gpsSettingsProvider.notifier).updateBarometerSync(speed);
     }
+
+    // Evitem que un punt anterior amb lectura DEM més lenta sobreescrigui un fix més recent.
+    if (pointNumber < _lastPublishedPointNumber) {
+      _gpsProcessingInFlight -= 1;
+      return;
+    }
+    _lastPublishedPointNumber = pointNumber;
 
     // 🚀 ENVIAMENT REFEGURAT
     ref

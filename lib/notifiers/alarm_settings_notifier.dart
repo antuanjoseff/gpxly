@@ -182,6 +182,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
 
   void setDistanceAlarm(bool enabled, double meters) {
     final before = _anyEnabled(state);
+    final wasActive = state.distanceEnabled;
     state = state.copyWith(
       distanceEnabled: enabled,
       distanceMeters: meters,
@@ -189,6 +190,9 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     );
     _saveToPrefs();
     _handleEngineTransition(before, _anyEnabled(state));
+    if (!wasActive && enabled) {
+      ref.read(alarmEngineProvider).resetDistance();
+    }
   }
 
   void setAccAlarm(bool enabled, double meters) {
@@ -252,6 +256,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
 
   void setTimeAlarm(bool enabled, int seconds) {
     final before = _anyEnabled(state);
+    final wasActive = state.timeEnabled;
     state = state.copyWith(
       timeEnabled: enabled,
       timeSeconds: seconds,
@@ -259,6 +264,9 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     );
     _saveToPrefs();
     _handleEngineTransition(before, _anyEnabled(state));
+    if (!wasActive && enabled) {
+      ref.read(alarmEngineProvider).resetTime();
+    }
   }
 
   void setAltitudeViewMode(AltitudeViewMode mode) {

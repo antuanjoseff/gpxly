@@ -20,6 +20,7 @@ class MapAnimator {
 
   // ─── CONTROL DEL SEMÁFORO DE ANIMACIÓN CRÍTICO ───
   Timer? _activeTimer;
+  Timer? _userAnimTimer;
   bool isAnimating = false;
 
   // 🛡️ Mentre l'estil es recarrega (canvi online↔offline) els sources/layers
@@ -35,6 +36,8 @@ class MapAnimator {
     _suspended = true;
     _activeTimer?.cancel();
     _activeTimer = null;
+    _userAnimTimer?.cancel();
+    _userAnimTimer = null;
     isAnimating = false;
   }
 
@@ -45,6 +48,8 @@ class MapAnimator {
   void clear() {
     _activeTimer?.cancel();
     _activeTimer = null;
+    _userAnimTimer?.cancel();
+    _userAnimTimer = null;
     isAnimating = false;
     _lastConsolidatedIndex = 0;
     _lastConsolidatedDistance = 0.0;
@@ -104,6 +109,9 @@ class MapAnimator {
       return; // Si està corrent la gravació, el bucle unificat ja ho mourà
     }
 
+    _userAnimTimer?.cancel();
+    _userAnimTimer = null;
+
     if (_lastUserPos == null || !isForeground) {
       setUserLocationGeometry(controller, newPos.latitude, newPos.longitude);
       _lastUserPos = newPos;
@@ -112,7 +120,6 @@ class MapAnimator {
 
     final from = _lastUserPos!;
     final to = newPos;
-    _lastUserPos = newPos;
 
     final dist = _distanceMeters(
       from.latitude,
@@ -122,21 +129,37 @@ class MapAnimator {
     );
     if (dist < 1.0) {
       setUserLocationGeometry(controller, to.latitude, to.longitude);
+      _lastUserPos = to;
       return;
     }
 
     const steps = 4;
     const dt = Duration(milliseconds: 50);
+    int currentStep = 0;
 
-    for (int i = 1; i <= steps; i++) {
-      Future.delayed(dt * i, () {
-        if (isAnimating || _suspended) return;
-        final t = i / steps;
-        final lat = from.latitude + (to.latitude - from.latitude) * t;
-        final lon = from.longitude + (to.longitude - from.longitude) * t;
-        setUserLocationGeometry(controller, lat, lon);
-      });
-    }
+    _userAnimTimer = Timer.periodic(dt, (timer) {
+      if (isAnimating || _suspended) {
+        timer.cancel();
+        if (identical(_userAnimTimer, timer)) {
+          _userAnimTimer = null;
+        }
+        return;
+      }
+
+      currentStep++;
+      final t = currentStep / steps;
+      final lat = from.latitude + (to.latitude - from.latitude) * t;
+      final lon = from.longitude + (to.longitude - from.longitude) * t;
+      setUserLocationGeometry(controller, lat, lon);
+      _lastUserPos = LatLng(lat, lon);
+
+      if (currentStep >= steps) {
+        timer.cancel();
+        if (identical(_userAnimTimer, timer)) {
+          _userAnimTimer = null;
+        }
+      }
+    });
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -195,7 +218,9 @@ class MapAnimator {
 
     _lastAnimatedSegment = lastTwo;
 
-    // Si hi ha un temporitzador vell corrent en segon pla, el matem del tot abans de trepitjar
+    // Si hi ha una animació de posició lliure o de segment anterior, l'aturem
+    _userAnimTimer?.cancel();
+    _userAnimTimer = null;
     if (_activeTimer != null) {
       _activeTimer!.cancel();
       _activeTimer = null;
