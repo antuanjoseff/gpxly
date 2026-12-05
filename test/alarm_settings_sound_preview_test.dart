@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +10,13 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
 import 'package:strack_rec/models/alarm_progress.dart';
+import 'package:strack_rec/models/user_position.dart';
 import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
 import 'package:strack_rec/notifiers/helpers/alarm_engine.dart';
 import 'package:strack_rec/notifiers/helpers/track_sounds.dart';
+import 'package:strack_rec/notifiers/location_notifier.dart';
+import 'package:strack_rec/screens/fita_waypoint_selection_screen.dart';
+import 'package:strack_rec/screens/main_map/widgets/map_selection_reticle.dart';
 import 'package:strack_rec/screens/settings/tabs/alarm_settings_tab.dart';
 
 class PreviewSettings extends AlarmSettingsNotifier {
@@ -20,12 +25,14 @@ class PreviewSettings extends AlarmSettingsNotifier {
     this.fitaEnabled = false,
     this.fitaPoint,
     this.fitaReached = false,
+    this.alarmCount = 0,
   });
 
   final bool enabled;
   final bool fitaEnabled;
   final LatLng? fitaPoint;
   final bool fitaReached;
+  final int alarmCount;
 
   @override
   AlarmSettings build() => AlarmSettings(
@@ -38,6 +45,12 @@ class PreviewSettings extends AlarmSettingsNotifier {
     fitaLatitude: fitaPoint?.latitude,
     fitaLongitude: fitaPoint?.longitude,
     fitaReached: fitaReached,
+    distanceAlarmCount: alarmCount,
+    fitaAlarmCount: alarmCount,
+    cotaAlarmCount: alarmCount,
+    accAlarmCount: alarmCount,
+    accDownAlarmCount: alarmCount,
+    timeAlarmCount: alarmCount,
   );
 
   @override
@@ -73,6 +86,11 @@ class PreviewSettings extends AlarmSettingsNotifier {
   void setTimeAlarm(bool enabled, int seconds) {
     state = state.copyWith(timeEnabled: enabled, timeSeconds: seconds);
   }
+}
+
+class _NoLocation extends LocationNotifier {
+  @override
+  UserPosition? build() => null;
 }
 
 class PreviewSounds implements TrackSounds {
@@ -401,74 +419,31 @@ void main() {
     });
   }
 
-  testWidgets('fita configuration opens its map and proximity controls', (
-    tester,
-  ) async {
+  testWidgets('map controls fit in supported locales', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          alarmSettingsProvider.overrideWith(
-            () => PreviewSettings(false, fitaEnabled: true),
-          ),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: AlarmSettingsTab(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(Slider), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.tune).at(1));
-    await tester.pumpAndSettle();
-    expect(find.byType(Slider), findsNWidgets(2));
-    expect(find.byIcon(Icons.remove), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget);
-    final mapLabel = AppLocalizations.of(
-      tester.element(find.byType(AlertDialog)),
-    )!.alarmsFitaSelectMap;
-    expect(find.text(mapLabel), findsOneWidget);
-    expect(find.byIcon(Icons.map_outlined), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('< 50 m'),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-    expect(find.text('< 60 m'), findsOneWidget);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(AlarmSettingsTab)),
-    );
-    expect(container.read(alarmSettingsProvider).fitaMeters, 50);
-    await tester.tap(
-      find.text(
-        MaterialLocalizations.of(
-          tester.element(find.byType(AlertDialog)),
-        ).saveButtonLabel,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(container.read(alarmSettingsProvider).fitaMeters, 60);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('map selection text fits with coordinates in supported locales', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    final directory = Directory.systemTemp.createTempSync('fita-locale-test-');
+    File('${directory.path}/glyphs/test/0-255.pbf').createSync(recursive: true);
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const locationChannel = MethodChannel('flutter.baseflow.com/geolocator');
+    const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+    messenger.setMockMethodCallHandler(locationChannel, (call) async {
+      if (call.method == 'isLocationServiceEnabled') return false;
+      throw StateError('Unexpected location call: ${call.method}');
+    });
+    messenger.setMockMethodCallHandler(pathChannel, (call) async {
+      if (call.method == 'getApplicationDocumentsDirectory') {
+        return directory.path;
+      }
+      throw StateError('Unexpected path call: ${call.method}');
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(locationChannel, null);
+      messenger.setMockMethodCallHandler(pathChannel, null);
+    });
 
     for (final locale in AppLocalizations.supportedLocales.where(
       GlobalMaterialLocalizations.delegate.isSupported,
@@ -476,14 +451,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           key: ValueKey(locale),
-          overrides: [
-            alarmSettingsProvider.overrideWith(
-              () => PreviewSettings(
-                false,
-                fitaPoint: const LatLng(41.9831, -122.8663),
-              ),
-            ),
-          ],
+          overrides: [locationProvider.overrideWith(_NoLocation.new)],
           child: MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -494,24 +462,96 @@ void main() {
               ).copyWith(textScaler: const TextScaler.linear(1.3)),
               child: child!,
             ),
-            home: const AlarmSettingsTab(),
+            home: const FitaWaypointSelectionScreen(
+              selectedPoint: LatLng(41.9831, -122.8663),
+              initialMeters: 50,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final screen = find.byType(FitaWaypointSelectionScreen);
+      final label = AppLocalizations.of(
+        tester.element(screen),
+      )!.alarmsFitaLabel;
+      expect(find.text(label), findsOneWidget, reason: '$locale');
+      expect(find.text('50 m'), findsOneWidget, reason: '$locale');
+      final reticle = find.byType(MapFullScreenReticle);
+      expect(
+        tester.getBottomLeft(reticle).dy,
+        lessThan(tester.getTopLeft(find.text(label)).dy),
+        reason: '$locale',
+      );
+      expect(tester.takeException(), isNull, reason: '$locale');
+    }
+  });
+
+  testWidgets('alarm names and values are centered, including with counts', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final count in [0, 7]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(count),
+          overrides: [
+            alarmSettingsProvider.overrideWith(
+              () => PreviewSettings(
+                true,
+                fitaEnabled: true,
+                fitaPoint: const LatLng(41, 2),
+                alarmCount: count,
+              ),
+            ),
+            alarmProgressProvider.overrideWith(
+              (ref) => Stream.value(
+                const AlarmProgress(
+                  distance: 0,
+                  cotaProgress: 0,
+                  accProgress: 0,
+                  accDownProgress: 0,
+                  time: 0,
+                  fitaDistance: 320,
+                  fitaProgress: 0,
+                ),
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('ca'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AlarmSettingsTab(),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.tune).at(1));
-      await tester.pumpAndSettle();
-      final dialog = find.byType(AlertDialog);
-      final label = AppLocalizations.of(
-        tester.element(dialog),
-      )!.alarmsFitaSelectMap;
-      expect(find.text(label), findsOneWidget, reason: '$locale');
-      expect(
-        find.text('41.9831, -122.8663'),
-        findsOneWidget,
-        reason: '$locale',
-      );
-      expect(tester.takeException(), isNull, reason: '$locale');
+      for (final (title, values) in [
+        ('Distància', ['100 m']),
+        ('Fita', ['320 m', '< 50 m']),
+        ('Cotes', ['Cota 500 m']),
+        ('Desnivell ↑', ['+ 100 m']),
+        ('Desnivell ↓', ['- 100 m']),
+        ('Temps', ['1 min']),
+      ]) {
+        final card = find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.label == title,
+        );
+        final center = tester.getCenter(card).dx;
+        for (final text in [title, ...values]) {
+          final label = find.descendant(of: card, matching: find.text(text));
+          expect(label, findsOneWidget);
+          expect(
+            tester.getCenter(label).dx,
+            closeTo(center, 0.1),
+            reason: '$title: $text, count $count',
+          );
+        }
+      }
     }
   });
 
@@ -592,11 +632,6 @@ void main() {
       find.descendant(of: card, matching: find.byType(FractionallySizedBox)),
     );
     expect(fill.widthFactor, 0.4);
-    await tester.tap(
-      find.descendant(of: card, matching: find.byIcon(Icons.tune)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('41.9831, 2.8663'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -855,6 +890,48 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('altitude slider hides ticks while retaining its steps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          alarmSettingsProvider.overrideWith(() => PreviewSettings(false)),
+          alarmEngineProvider.overrideWith(
+            (ref) => AlarmEngine(ref, sounds: PreviewSounds()),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('ca'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AlarmSettingsTab(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune).at(2));
+    await tester.pumpAndSettle();
+    final slider = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(Slider),
+    );
+    expect(tester.widget<Slider>(slider).divisions, 19);
+    expect(
+      SliderTheme.of(tester.element(slider)).tickMarkShape,
+      same(SliderTickMarkShape.noTickMark),
+    );
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(find.text('Cota 550 m'), findsOneWidget);
+    await tester.tap(find.text('Desa'));
+    await tester.pumpAndSettle();
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(AlarmSettingsTab)),
+    ).read(alarmSettingsProvider);
+    expect(settings.cotaMeters, 550);
+  });
 
   testWidgets('alarm volume is adjustable from the page body', (tester) async {
     SharedPreferences.setMockInitialValues({'alarm_volume': 0.75});

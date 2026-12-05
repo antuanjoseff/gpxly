@@ -101,9 +101,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     return m == 0 ? '$h h' : '$h h $m min';
   }
 
-  String _formatCoordinates(LatLng point) =>
-      '${point.latitude.toStringAsFixed(4)}, ${point.longitude.toStringAsFixed(4)}';
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -147,17 +144,17 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
         onPlaySound: onPlaySound,
         fita: fita,
         reached: reached,
-        onConfigure: () => _showConfiguration(
-          title: title,
-          value: value,
-          min: min,
-          max: max,
-          step: step,
-          format: format,
-          onSave: onSave,
-          isFita: fita,
-          initialPoint: point,
-        ),
+        onConfigure: fita
+            ? () => _configureFita(point, value)
+            : () => _showConfiguration(
+                title: title,
+                value: value,
+                min: min,
+                max: max,
+                step: step,
+                format: format,
+                onSave: onSave,
+              ),
       );
     }
 
@@ -499,7 +496,10 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   child: Stack(
                     children: [
                       Align(
@@ -525,12 +525,13 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                         ),
                       ),
                       Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: Alignment.center,
                         child: ExcludeSemantics(
                           child: Text(
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -540,18 +541,26 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                         ),
                       ),
                       Align(
-                        alignment: Alignment.bottomLeft,
+                        alignment: Alignment.bottomCenter,
                         child: Row(
                           children: [
+                            if (active && count > 0)
+                              Visibility(
+                                visible: false,
+                                maintainState: true,
+                                maintainAnimation: true,
+                                maintainSize: true,
+                                child: _buildAlarmCount(count),
+                              ),
                             Expanded(
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   if (reached)
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
+                                      alignment: Alignment.center,
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -578,7 +587,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                   else
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
+                                      alignment: Alignment.center,
                                       child: Text(
                                         active ? valueText : '--',
                                         maxLines: 1,
@@ -592,7 +601,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                   if (active && detailText != null && !reached)
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
+                                      alignment: Alignment.center,
                                       child: Text(
                                         detailText,
                                         maxLines: 1,
@@ -606,21 +615,7 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                 ],
                               ),
                             ),
-                            if (active && count > 0) ...[
-                              const Icon(
-                                Icons.notifications_active_outlined,
-                                size: 13,
-                                color: AppColors.primary,
-                              ),
-                              Text(
-                                '$count',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                            ],
+                            if (active && count > 0) _buildAlarmCount(count),
                           ],
                         ),
                       ),
@@ -632,6 +627,24 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildAlarmCount(int count) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.notifications_active_outlined,
+          size: 13,
+          color: AppColors.primary,
+        ),
+        Text(
+          '$count',
+          style: const TextStyle(fontSize: 11, color: AppColors.primary),
+        ),
+        const SizedBox(width: 4),
+      ],
     );
   }
 
@@ -685,6 +698,29 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     );
   }
 
+  Future<void> _configureFita(LatLng? point, double meters) async {
+    final result = await Navigator.of(context).push<(LatLng, double)>(
+      MaterialPageRoute(
+        builder: (_) => FitaWaypointSelectionScreen(
+          isOfflineMode: ref.read(offlineMapsProvider).enabled,
+          selectedPoint: point,
+          initialMeters: meters,
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    final notifier = ref.read(alarmSettingsProvider.notifier);
+    if (result.$1 != point) {
+      notifier.setFitaLocation(result.$1.latitude, result.$1.longitude);
+    }
+    if (result.$2 != meters) {
+      notifier.setFitaAlarm(
+        ref.read(alarmSettingsProvider).fitaEnabled,
+        result.$2,
+      );
+    }
+  }
+
   Future<void> _showConfiguration({
     required String title,
     required double value,
@@ -693,11 +729,8 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     required double step,
     required String Function(double) format,
     required ValueChanged<double> onSave,
-    required bool isFita,
-    required LatLng? initialPoint,
   }) async {
     var selectedValue = value.clamp(min, max);
-    var selectedPoint = initialPoint;
     final t = AppLocalizations.of(context)!;
     await showDialog<void>(
       context: context,
@@ -715,54 +748,10 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (isFita) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        selectedPoint == null
-                            ? t.alarmsFitaNoPoint
-                            : _formatCoordinates(selectedPoint!),
-                      ),
-                    ),
-                    Flexible(
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        onPressed: () async {
-                          final result = await Navigator.of(dialogContext)
-                              .push<LatLng>(
-                                MaterialPageRoute(
-                                  builder: (_) => FitaWaypointSelectionScreen(
-                                    isOfflineMode: ref
-                                        .read(offlineMapsProvider)
-                                        .enabled,
-                                    selectedPoint: selectedPoint,
-                                  ),
-                                ),
-                              );
-                          if (result != null && dialogContext.mounted) {
-                            setDialogState(() => selectedPoint = result);
-                            HapticFeedback.mediumImpact();
-                          }
-                        },
-                        child: Text(
-                          t.alarmsFitaSelectMap,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (!isFita)
-                Text(
-                  format(selectedValue),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
+              Text(
+                format(selectedValue),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
               Row(
                 children: [
                   _buildStepButton(Icons.remove, selectedValue > min, () {
@@ -774,20 +763,21 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                     );
                   }),
                   Expanded(
-                    child: Slider(
-                      value: selectedValue,
-                      min: min,
-                      max: max,
-                      divisions: ((max - min) / step).round(),
-                      activeColor: AppColors.primary,
-                      onChanged: (v) => setDialogState(() => selectedValue = v),
+                    child: SliderTheme(
+                      data: SliderTheme.of(
+                        context,
+                      ).copyWith(tickMarkShape: SliderTickMarkShape.noTickMark),
+                      child: Slider(
+                        value: selectedValue,
+                        min: min,
+                        max: max,
+                        divisions: ((max - min) / step).round(),
+                        activeColor: AppColors.primary,
+                        onChanged: (v) =>
+                            setDialogState(() => selectedValue = v),
+                      ),
                     ),
                   ),
-                  if (isFita)
-                    Text(
-                      format(selectedValue),
-                      style: const TextStyle(fontSize: 12),
-                    ),
                   _buildStepButton(Icons.add, selectedValue < max, () {
                     setDialogState(
                       () => selectedValue = (selectedValue + step).clamp(
@@ -805,16 +795,6 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () {
-                  if (isFita &&
-                      selectedPoint != null &&
-                      selectedPoint != initialPoint) {
-                    ref
-                        .read(alarmSettingsProvider.notifier)
-                        .setFitaLocation(
-                          selectedPoint!.latitude,
-                          selectedPoint!.longitude,
-                        );
-                  }
                   if (selectedValue != value) onSave(selectedValue);
                   Navigator.of(dialogContext).pop();
                 },

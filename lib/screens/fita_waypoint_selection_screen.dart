@@ -14,11 +14,13 @@ import 'package:strack_rec/theme/app_colors.dart';
 class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
   final bool isOfflineMode;
   final LatLng? selectedPoint;
+  final double initialMeters;
 
   const FitaWaypointSelectionScreen({
     super.key,
     this.isOfflineMode = false,
     required this.selectedPoint,
+    required this.initialMeters,
   });
 
   @override
@@ -36,10 +38,12 @@ class _FitaWaypointSelectionScreenState
   bool _locationEnabled = false;
   bool _centeredOnLocation = false;
   bool _styleReady = false;
+  late double _meters;
 
   @override
   void initState() {
     super.initState();
+    _meters = widget.initialMeters.clamp(10, 500);
     _init();
   }
 
@@ -53,7 +57,8 @@ class _FitaWaypointSelectionScreenState
 
   Future<void> _init() async {
     final location = ref.read(locationProvider);
-    if (location != null) _initialTarget = location.position;
+    _initialTarget =
+        widget.selectedPoint ?? location?.position ?? _initialTarget;
 
     String? locationError;
     try {
@@ -113,102 +118,186 @@ class _FitaWaypointSelectionScreenState
           ),
         ),
       ),
-      body: Stack(
+      body: Column(
         children: [
-          // Map
-          if (_styleString == null)
-            const Center(child: CircularProgressIndicator())
-          else
-            MapLibreMap(
-              styleString: _styleString!,
-              onMapCreated: (c) => mapController = c,
-              onStyleLoadedCallback: _onStyleLoadedCallback,
-              onCameraIdle: _onCameraIdle,
-              initialCameraPosition: CameraPosition(
-                target: _initialTarget,
-                zoom: 13.0,
-              ),
-              trackCameraPosition: true,
-              compassEnabled: false,
-              tiltGesturesEnabled: false,
-              myLocationEnabled: _locationEnabled,
-              onUserLocationUpdated: _onUserLocationUpdated,
-            ),
-
-          // Full-screen reticle (crosshairs for point selection)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: MapFullScreenReticle(
-                color: AppColors.primary.withAlpha(200),
-              ),
-            ),
-          ),
-
-          // Bottom buttons
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close),
-                        label: Text(t.selectFitaMapCancel),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.grey.shade600,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
+          Expanded(
+            child: Stack(
+              children: [
+                if (_styleString == null)
+                  const Center(child: CircularProgressIndicator())
+                else
+                  MapLibreMap(
+                    styleString: _styleString!,
+                    onMapCreated: (c) => setState(() => mapController = c),
+                    onStyleLoadedCallback: _onStyleLoadedCallback,
+                    onCameraIdle: _onCameraIdle,
+                    initialCameraPosition: CameraPosition(
+                      target: _initialTarget,
+                      zoom: 13.0,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => _selectPoint(),
-                        icon: const Icon(Icons.check),
-                        label: Text(t.selectFitaMapButton),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
+                    trackCameraPosition: true,
+                    compassEnabled: false,
+                    tiltGesturesEnabled: false,
+                    myLocationEnabled: _locationEnabled,
+                    onUserLocationUpdated: _onUserLocationUpdated,
+                  ),
+
+                // Full-screen reticle (crosshairs for point selection)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: MapFullScreenReticle(
+                      color: AppColors.primary.withAlpha(200),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+
+                // Info label at center
+                Center(
+                  child: Transform.translate(
+                    offset: const Offset(0, 60),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(30),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        '${t.alarmsFitaSelectMap}: ${_formatCoordinates()}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-
-          // Info label at center
-          Positioned(
-            top: MediaQuery.of(context).size.height / 2 + 60,
-            left: 16,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(30),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(30),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text(t.alarmsFitaLabel)),
+                            Text(
+                              '${_meters.toInt()} m',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: _meters > 10
+                                  ? () => setState(
+                                      () => _meters = (_meters - 10).clamp(
+                                        10,
+                                        500,
+                                      ),
+                                    )
+                                  : null,
+                              icon: const Icon(Icons.remove),
+                              color: AppColors.primary,
+                            ),
+                            Expanded(
+                              child: Slider(
+                                value: _meters,
+                                min: 10,
+                                max: 500,
+                                divisions: 49,
+                                activeColor: AppColors.primary,
+                                onChanged: (value) =>
+                                    setState(() => _meters = value),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: _meters < 500
+                                  ? () => setState(
+                                      () => _meters = (_meters + 10).clamp(
+                                        10,
+                                        500,
+                                      ),
+                                    )
+                                  : null,
+                              icon: const Icon(Icons.add),
+                              color: AppColors.primary,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close),
+                          label: Text(t.selectFitaMapCancel),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.grey.shade600,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: mapController == null
+                              ? null
+                              : _selectPoint,
+                          icon: const Icon(Icons.check),
+                          label: Text(
+                            MaterialLocalizations.of(context).saveButtonLabel,
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-              child: Text(
-                '${t.alarmsFitaSelectMap}: ${_formatCoordinates()}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black87,
-                ),
               ),
             ),
           ),
@@ -287,7 +376,11 @@ class _FitaWaypointSelectionScreenState
 
   Future<void> _onUserLocationUpdated(UserLocation location) async {
     final controller = mapController;
-    if (_centeredOnLocation || controller == null) return;
+    if (widget.selectedPoint != null ||
+        _centeredOnLocation ||
+        controller == null) {
+      return;
+    }
     _centeredOnLocation = true;
     try {
       await controller.animateCamera(CameraUpdate.newLatLng(location.position));
@@ -314,6 +407,6 @@ class _FitaWaypointSelectionScreenState
     // Get the center of the map (where the reticle is pointing)
     final target = mapController!.cameraPosition?.target ?? _initialTarget;
 
-    Navigator.of(context).pop<LatLng>(target);
+    Navigator.of(context).pop<(LatLng, double)>((target, _meters));
   }
 }
