@@ -515,6 +515,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get alarmsVolume => 'Alarmlydstyrke';
 
   @override
+  String get alarmsReorderHint => 'Hold en alarm nede for at flytte den';
+
+  @override
+  String get alarmsOrderError => 'Alarmrækkefølgen kunne ikke indlæses eller gemmes';
+
+  @override
   String get gpsAutoConfigInfo => 'Når du følger et track eller aktiverer afstandsalarmen, konfigureres GPS automatisk for at forbedre nøjagtigheden.';
 
   @override
@@ -1008,6 +1014,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get alarmsFitaReached => 'Vejpunkt nået';
 
   @override
   String get selectFitaMapTitle => 'Vælg et punkt';

@@ -23,8 +23,8 @@ class AlarmEngine {
   double _distanceAccumulated = 0.0;
 
   // Fita (Waypoint)
-  double _fitaDistance = 0.0;
-  bool _fitaAlarmTriggered = false;
+  LatLng? _fitaProgressPoint;
+  double? _fitaInitialDistance;
 
   // LÒGICA 1: Desnivell Acumulat (acc)
   double _smoothedAlt = -1.0;
@@ -67,6 +67,7 @@ class AlarmEngine {
       _checkTimeAlarm();
       _emitProgress();
     });
+    _emitProgress();
   }
 
   void stop() {
@@ -86,6 +87,10 @@ class AlarmEngine {
 
   void resetTime() {
     _lastTimeAlarm = DateTime.now();
+    _emitProgress();
+  }
+
+  void refreshFitaProgress() {
     _emitProgress();
   }
 
@@ -126,8 +131,6 @@ class AlarmEngine {
     _lastCotaFloor = null;
     _lastPlayedCotaMark = null;
     _lastTimeAlarm = DateTime.now();
-    _fitaDistance = 0.0;
-    _fitaAlarmTriggered = false;
   }
 
   void _processAltitudeLogics(double currentAlt, AlarmSettings settings) {
@@ -223,6 +226,25 @@ class AlarmEngine {
 
   void _emitProgress() {
     final s = rootRef.read(alarmSettingsProvider);
+    final point =
+        s.fitaEnabled && s.fitaLatitude != null && s.fitaLongitude != null
+        ? LatLng(s.fitaLatitude!, s.fitaLongitude!)
+        : null;
+    if (point != _fitaProgressPoint) {
+      _fitaProgressPoint = point;
+      _fitaInitialDistance = null;
+    }
+    final position = rootRef.read(locationProvider)?.position;
+    double? fitaDistance;
+    double fitaProgress = 0;
+    if (point != null && position != null) {
+      fitaDistance = _distanceBetween(position, point);
+      _fitaInitialDistance ??= fitaDistance;
+      final span = _fitaInitialDistance! - s.fitaMeters;
+      fitaProgress = span > 0
+          ? ((_fitaInitialDistance! - fitaDistance) / span).clamp(0.0, 1.0)
+          : (fitaDistance <= s.fitaMeters ? 1.0 : 0.0);
+    }
 
     print("--- EMIT PROGRESS ---");
     print(
@@ -255,7 +277,8 @@ class AlarmEngine {
         accDownProgress: accDownP.clamp(0.0, 1.0),
         cotaProgress: cotaP.clamp(0.0, 1.0),
         time: timeP.clamp(0.0, 1.0),
-        fitaDistance: _fitaDistance,
+        fitaDistance: fitaDistance,
+        fitaProgress: fitaProgress,
       ),
     );
   }
@@ -289,16 +312,9 @@ class AlarmEngine {
 
   void _checkFitaAlarm(LatLng currentPos, LatLng fitaPoint, double threshold) {
     final distance = _distanceBetween(currentPos, fitaPoint);
-    _fitaDistance = distance;
-
-    if (!_fitaAlarmTriggered && distance <= threshold) {
-      sounds.playDistanceAlarm();
-      rootRef
-          .read(alarmSettingsProvider.notifier)
-          .incrementFitaAlarmCount();
-      _fitaAlarmTriggered = true;
-    } else if (_fitaAlarmTriggered && distance > threshold) {
-      _fitaAlarmTriggered = false;
+    if (distance <= threshold) {
+      sounds.playFitaAlarm();
+      rootRef.read(alarmSettingsProvider.notifier).completeFitaAlarm();
     }
   }
 

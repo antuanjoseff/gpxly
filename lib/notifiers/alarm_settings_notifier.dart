@@ -35,6 +35,7 @@ class AlarmSettings {
   final double? fitaLongitude;
   final double fitaMeters;
   final int fitaAlarmCount;
+  final bool fitaReached;
 
   final AltitudeViewMode currentViewMode;
 
@@ -60,6 +61,7 @@ class AlarmSettings {
     this.fitaLongitude,
     this.fitaMeters = 50.0,
     this.fitaAlarmCount = 0,
+    this.fitaReached = false,
     // Per defecte obrim desnivell
     this.currentViewMode = AltitudeViewMode.accumulated,
   });
@@ -86,6 +88,7 @@ class AlarmSettings {
     double? fitaLongitude,
     double? fitaMeters,
     int? fitaAlarmCount,
+    bool? fitaReached,
     AltitudeViewMode? currentViewMode,
   }) {
     return AlarmSettings(
@@ -110,6 +113,7 @@ class AlarmSettings {
       fitaLongitude: fitaLongitude ?? this.fitaLongitude,
       fitaMeters: fitaMeters ?? this.fitaMeters,
       fitaAlarmCount: fitaAlarmCount ?? this.fitaAlarmCount,
+      fitaReached: fitaReached ?? this.fitaReached,
       currentViewMode: currentViewMode ?? this.currentViewMode,
     );
   }
@@ -168,6 +172,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       fitaLatitude: prefs.getDouble('alarm_fita_latitude'),
       fitaLongitude: prefs.getDouble('alarm_fita_longitude'),
       fitaMeters: prefs.getDouble('alarm_fita_meters') ?? 50.0,
+      fitaReached: prefs.getBool('alarm_fita_reached') ?? false,
       currentViewMode: savedViewMode,
     );
 
@@ -200,6 +205,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       await prefs.setDouble('alarm_fita_longitude', state.fitaLongitude!);
     }
     await prefs.setDouble('alarm_fita_meters', state.fitaMeters);
+    await prefs.setBool('alarm_fita_reached', state.fitaReached);
     await prefs.setInt('alarm_altitude_view_mode', state.currentViewMode.index);
   }
 
@@ -342,7 +348,8 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     state = state.copyWith(
       fitaEnabled: enabled,
       fitaMeters: meters,
-      fitaAlarmCount: enabled ? state.fitaAlarmCount : 0,
+      fitaAlarmCount: enabled ? 0 : state.fitaAlarmCount,
+      fitaReached: enabled ? false : state.fitaReached,
     );
     _saveToPrefs();
 
@@ -352,14 +359,19 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     } else {
       _handleEngineTransition(before, _anyEnabled(state));
     }
+    ref.read(alarmEngineProvider).refreshFitaProgress();
   }
 
   void setFitaLocation(double latitude, double longitude) {
+    final changed =
+        latitude != state.fitaLatitude || longitude != state.fitaLongitude;
     state = state.copyWith(
       fitaLatitude: latitude,
       fitaLongitude: longitude,
+      fitaReached: changed ? false : state.fitaReached,
     );
     _saveToPrefs();
+    ref.read(alarmEngineProvider).refreshFitaProgress();
   }
 
   void clearFitaLocation() {
@@ -367,13 +379,23 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       fitaLatitude: null,
       fitaLongitude: null,
       fitaEnabled: false,
+      fitaReached: false,
     );
     _saveToPrefs();
     _handleEngineTransition(true, _anyEnabled(state));
+    ref.read(alarmEngineProvider).refreshFitaProgress();
   }
 
-  void incrementFitaAlarmCount() {
-    state = state.copyWith(fitaAlarmCount: state.fitaAlarmCount + 1);
+  void completeFitaAlarm() {
+    if (!state.fitaEnabled) return;
+    final before = _anyEnabled(state);
+    state = state.copyWith(
+      fitaEnabled: false,
+      fitaReached: true,
+      fitaAlarmCount: state.fitaAlarmCount + 1,
+    );
+    _saveToPrefs();
+    _handleEngineTransition(before, _anyEnabled(state));
   }
 }
 

@@ -200,6 +200,8 @@
   "alarmsCotaSegmentLabel": "Quote",
   "alarmsCotaValue": "Quota {meters} m",
   "alarmsVolume": "Volume degli allarmi",
+  "alarmsReorderHint": "Tieni premuto un allarme per spostarlo",
+  "alarmsOrderError": "Impossibile caricare o salvare l'ordine degli allarmi",
   "@alarmsCotaValue": {
     "placeholders": {
       "meters": { "type": "int" }
@@ -415,6 +417,7 @@
   "alarmsFitaLabel": "Metri dal punto",
   "alarmsFitaSelectMap": "Seleziona sulla mappa",
   "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Punto raggiunto",
   "selectFitaMapTitle": "Seleziona un punto",
   "selectFitaMapButton": "Accetta",
   "selectFitaMapCancel": "ANNULLA"

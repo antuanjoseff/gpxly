@@ -201,6 +201,8 @@
   "alarmsCotaSegmentLabel": "Altitude",
   "alarmsCotaValue": "Alt. {meters} m",
   "alarmsVolume": "Alarm volume",
+  "alarmsReorderHint": "Touch and hold an alarm to move it",
+  "alarmsOrderError": "Could not load or save the alarm order",
   "@alarmsCotaValue": {
     "placeholders": {
       "meters": { "type": "int" }
@@ -422,6 +424,7 @@
   "alarmsFitaLabel": "Meters from point",
   "alarmsFitaSelectMap": "Select on map",
   "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Waypoint reached",
   "selectFitaMapTitle": "Select a point",
   "selectFitaMapButton": "Accept",
   "selectFitaMapCancel": "CANCEL"

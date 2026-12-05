@@ -1120,6 +1120,18 @@ abstract class AppLocalizations {
   /// **'Alarm volume'**
   String get alarmsVolume;
 
+  /// No description provided for @alarmsReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an alarm to move it'**
+  String get alarmsReorderHint;
+
+  /// No description provided for @alarmsOrderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load or save the alarm order'**
+  String get alarmsOrderError;
+
   /// No description provided for @gpsAutoConfigInfo.
   ///
   /// In en, this message translates to:
@@ -2085,6 +2097,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'--'**
   String get alarmsFitaNoPoint;
+
+  /// No description provided for @alarmsFitaReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Waypoint reached'**
+  String get alarmsFitaReached;
 
   /// No description provided for @selectFitaMapTitle.
   ///

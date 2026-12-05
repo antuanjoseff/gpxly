@@ -201,6 +201,8 @@
   "alarmsCotaSegmentLabel": "Altitudes",
   "alarmsCotaValue": "Alt. {meters} m",
   "alarmsVolume": "Volume des alarmes",
+  "alarmsReorderHint": "Maintenez une alarme pour la déplacer",
+  "alarmsOrderError": "Impossible de charger ou d'enregistrer l'ordre des alarmes",
   "@alarmsCotaValue": {
     "placeholders": {
       "meters": { "type": "int" }
@@ -416,6 +418,7 @@
   "alarmsFitaLabel": "Mètres du point",
   "alarmsFitaSelectMap": "Sélectionner sur la carte",
   "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Point atteint",
   "selectFitaMapTitle": "Sélectionner un point",
   "selectFitaMapButton": "Accepter",
   "selectFitaMapCancel": "ANNULER"

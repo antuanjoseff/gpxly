@@ -515,6 +515,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alarmsVolume => 'Alarmvolume';
 
   @override
+  String get alarmsReorderHint => 'Houd een alarm ingedrukt om het te verplaatsen';
+
+  @override
+  String get alarmsOrderError => 'De alarmvolgorde kon niet worden geladen of opgeslagen';
+
+  @override
   String get gpsAutoConfigInfo => 'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
 
   @override
@@ -1008,6 +1014,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
   String get selectFitaMapTitle => 'Selecteer een punt';
@@ -1530,6 +1539,12 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get alarmsVolume => 'Alarmvolume';
 
   @override
+  String get alarmsReorderHint => 'Houd een alarm ingedrukt om het te verplaatsen';
+
+  @override
+  String get alarmsOrderError => 'De alarmvolgorde kon niet worden geladen of opgeslagen';
+
+  @override
   String get gpsAutoConfigInfo => 'Wanneer je een track volgt of het afstandsalarm activeert, wordt de GPS automatisch geconfigureerd om de nauwkeurigheid te verbeteren.';
 
   @override
@@ -2023,6 +2038,9 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
 
   @override
   String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
   String get selectFitaMapTitle => 'Selecteer een punt';

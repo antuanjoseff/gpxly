@@ -89,6 +89,14 @@ class TrackSounds {
     }
   }
 
+  Future<void> playFitaAlarm() async {
+    try {
+      await _play(AssetSource('sound/alarm_waypoint_reached.mp3'));
+    } catch (e) {
+      print("Error playing fita alarm: $e");
+    }
+  }
+
   Future<void> playCotaAlarm() async {
     try {
       await _play(AssetSource('sound/alarm_elevation_level.mp3'));

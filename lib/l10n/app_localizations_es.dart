@@ -515,6 +515,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmsVolume => 'Volumen de las alarmas';
 
   @override
+  String get alarmsReorderHint => 'Mantén pulsada una alarma para moverla';
+
+  @override
+  String get alarmsOrderError => 'No se ha podido cargar o guardar el orden de las alarmas';
+
+  @override
   String get gpsAutoConfigInfo => 'Cuando sigues un track o activas la alarma por distancia, el GPS se autoconfigura para mejorar la precisión.';
 
   @override
@@ -1008,6 +1014,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get alarmsFitaReached => 'Hito alcanzado';
 
   @override
   String get selectFitaMapTitle => 'Selecciona un punto';

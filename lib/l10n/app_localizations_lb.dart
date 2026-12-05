@@ -515,6 +515,12 @@ class AppLocalizationsLb extends AppLocalizations {
   String get alarmsVolume => 'Alarmvolumen';
 
   @override
+  String get alarmsReorderHint => 'Halt en Alarm gedréckt fir en ze réckelen';
+
+  @override
+  String get alarmsOrderError => 'D\'Reiefolleg vun den Alarmer konnt net gelueden oder gespäichert ginn';
+
+  @override
   String get gpsAutoConfigInfo => 'Wann s du engem Track follegs oder den Distanzalarm aktivéiers, gëtt de GPS automatesch konfiguréiert, fir d\'Genauegkeet ze verbesseren.';
 
   @override
@@ -1008,6 +1014,9 @@ class AppLocalizationsLb extends AppLocalizations {
 
   @override
   String get alarmsFitaNoPoint => '--';
+
+  @override
+  String get alarmsFitaReached => 'Punkt erreecht';
 
   @override
   String get selectFitaMapTitle => 'Wielen en Punkt';

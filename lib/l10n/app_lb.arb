@@ -199,6 +199,8 @@
 "alarmsCotaSegmentLabel": "Héichten",
 "alarmsCotaValue": "Héicht {meters} m",
 "alarmsVolume": "Alarmvolumen",
+"alarmsReorderHint": "Halt en Alarm gedréckt fir en ze réckelen",
+"alarmsOrderError": "D'Reiefolleg vun den Alarmer konnt net gelueden oder gespäichert ginn",
 "@alarmsCotaValue": {
 "placeholders": {
 "meters": { "type": "int" }
@@ -414,6 +416,7 @@
 "alarmsFitaLabel": "Meter vum Punkt",
 "alarmsFitaSelectMap": "Op der Kaart wielen",
 "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Punkt erreecht",
 "selectFitaMapTitle": "Wielen en Punkt",
 "selectFitaMapButton": "Akzeptéieren",
 "selectFitaMapCancel": "OFBRIECHEN"

@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
+import 'package:strack_rec/notifiers/location_notifier.dart';
 import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
 import 'package:strack_rec/screens/main_map/widgets/map_selection_reticle.dart';
 import 'package:strack_rec/services/offline_maps_service.dart';
+import 'package:strack_rec/services/permissions_service.dart';
 import 'package:strack_rec/theme/app_colors.dart';
 
 class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
   final bool isOfflineMode;
-  final LatLng? initialPoint;
+  final LatLng? selectedPoint;
 
   const FitaWaypointSelectionScreen({
     super.key,
     this.isOfflineMode = false,
-    this.initialPoint,
+    required this.selectedPoint,
   });
 
   @override
@@ -30,6 +33,9 @@ class _FitaWaypointSelectionScreenState
   String? _pendingOfflineStyle;
   LatLng _initialTarget = const LatLng(41.9794, 2.8214);
   LatLng? _center;
+  bool _locationEnabled = false;
+  bool _centeredOnLocation = false;
+  bool _styleReady = false;
 
   @override
   void initState() {
@@ -37,17 +43,38 @@ class _FitaWaypointSelectionScreenState
     _init();
   }
 
+  @override
+  void didUpdateWidget(covariant FitaWaypointSelectionScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_styleReady && oldWidget.selectedPoint != widget.selectedPoint) {
+      _updateFitaMarker();
+    }
+  }
+
   Future<void> _init() async {
-    final saved = widget.initialPoint;
-    if (saved != null) {
-      _initialTarget = saved;
-    } else {
-      try {
-        final last = await Geolocator.getLastKnownPosition();
-        if (last != null) {
-          _initialTarget = LatLng(last.latitude, last.longitude);
+    final location = ref.read(locationProvider);
+    if (location != null) _initialTarget = location.position;
+
+    String? locationError;
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        if (!mounted) return;
+        locationError = AppLocalizations.of(context)!.gpsDisabled;
+      } else {
+        if (!mounted) return;
+        if (await PermissionsService.ensureBasicLocation(context)) {
+          _locationEnabled = true;
+        } else {
+          if (!mounted) return;
+          locationError = AppLocalizations.of(
+            context,
+          )!.locationPermissionRequired;
         }
-      } catch (_) {}
+      }
+    } on Exception catch (error) {
+      debugPrint('Error initializing map location: $error');
+      if (!mounted) return;
+      locationError = AppLocalizations.of(context)!.locationPermissionRequired;
     }
 
     // Igual que el mapa principal: en offline es crea amb l'estil online i
@@ -62,12 +89,16 @@ class _FitaWaypointSelectionScreenState
     }
     if (!mounted) return;
     setState(() => _styleString = style);
+    if (locationError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(locationError)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
@@ -100,7 +131,8 @@ class _FitaWaypointSelectionScreenState
               trackCameraPosition: true,
               compassEnabled: false,
               tiltGesturesEnabled: false,
-              myLocationEnabled: false,
+              myLocationEnabled: _locationEnabled,
+              onUserLocationUpdated: _onUserLocationUpdated,
             ),
 
           // Full-screen reticle (crosshairs for point selection)
@@ -186,10 +218,82 @@ class _FitaWaypointSelectionScreenState
   }
 
   Future<void> _onStyleLoadedCallback() async {
+    final controller = mapController;
+    if (controller == null) return;
+    _styleReady = false;
     final pending = _pendingOfflineStyle;
-    if (pending != null && mapController != null) {
+    if (pending != null) {
       _pendingOfflineStyle = null;
-      await mapController!.setStyle(pending);
+      await controller.setStyle(pending);
+      return;
+    }
+    try {
+      final image = await rootBundle.load('assets/icon/waypoint.png');
+      if (!mounted) return;
+      await controller.addImage(
+        'fita_alarm_icon',
+        image.buffer.asUint8List(image.offsetInBytes, image.lengthInBytes),
+      );
+      if (!mounted) return;
+      await controller.addSource(
+        'fita_alarm',
+        const GeojsonSourceProperties(
+          data: {'type': 'FeatureCollection', 'features': []},
+        ),
+      );
+      if (!mounted) return;
+      await controller.addLayer(
+        'fita_alarm',
+        'fita_alarm_marker',
+        const SymbolLayerProperties(
+          iconImage: 'fita_alarm_icon',
+          iconSize: 0.3,
+          iconAnchor: 'bottom',
+          iconAllowOverlap: true,
+          iconIgnorePlacement: true,
+        ),
+      );
+      if (!mounted) return;
+      _styleReady = true;
+      await _updateFitaMarker();
+    } on PlatformException catch (error) {
+      debugPrint('Error creating fita alarm marker: $error');
+    }
+  }
+
+  Future<void> _updateFitaMarker() async {
+    final controller = mapController;
+    if (controller == null || !_styleReady) return;
+    final point = widget.selectedPoint;
+    try {
+      await controller.setGeoJsonSource('fita_alarm', {
+        'type': 'FeatureCollection',
+        'features': [
+          if (point != null)
+            {
+              'type': 'Feature',
+              'properties': <String, dynamic>{},
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [point.longitude, point.latitude],
+              },
+            },
+        ],
+      });
+    } on PlatformException catch (error) {
+      debugPrint('Error updating fita alarm marker: $error');
+    }
+  }
+
+  Future<void> _onUserLocationUpdated(UserLocation location) async {
+    final controller = mapController;
+    if (_centeredOnLocation || controller == null) return;
+    _centeredOnLocation = true;
+    try {
+      await controller.animateCamera(CameraUpdate.newLatLng(location.position));
+    } on PlatformException catch (error) {
+      _centeredOnLocation = false;
+      debugPrint('Error centering map on current location: $error');
     }
   }
 

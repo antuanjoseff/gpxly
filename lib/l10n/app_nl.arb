@@ -199,6 +199,8 @@
 "alarmsCotaSegmentLabel": "Hoogtes",
 "alarmsCotaValue": "Hoogte {meters} m",
 "alarmsVolume": "Alarmvolume",
+"alarmsReorderHint": "Houd een alarm ingedrukt om het te verplaatsen",
+"alarmsOrderError": "De alarmvolgorde kon niet worden geladen of opgeslagen",
 "@alarmsCotaValue": {
 "placeholders": {
 "meters": { "type": "int" }
@@ -414,6 +416,7 @@
 "alarmsFitaLabel": "Meters van het punt",
 "alarmsFitaSelectMap": "Selecteer op kaart",
 "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Waypoint bereikt",
 "selectFitaMapTitle": "Selecteer een punt",
 "selectFitaMapButton": "Accepteren",
 "selectFitaMapCancel": "ANNULEREN"

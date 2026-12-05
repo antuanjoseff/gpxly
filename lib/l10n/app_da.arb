@@ -199,6 +199,8 @@
   "alarmsCotaSegmentLabel": "Højder",
   "alarmsCotaValue": "Højde {meters} m",
   "alarmsVolume": "Alarmlydstyrke",
+  "alarmsReorderHint": "Hold en alarm nede for at flytte den",
+  "alarmsOrderError": "Alarmrækkefølgen kunne ikke indlæses eller gemmes",
   "@alarmsCotaValue": {
     "placeholders": {
       "meters": { "type": "int" }
@@ -414,6 +416,7 @@
   "alarmsFitaLabel": "Meter fra punkt",
   "alarmsFitaSelectMap": "Vælg på kort",
   "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Vejpunkt nået",
   "selectFitaMapTitle": "Vælg et punkt",
   "selectFitaMapButton": "Accepter",
   "selectFitaMapCancel": "ANNULLER"

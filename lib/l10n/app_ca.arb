@@ -199,6 +199,8 @@
   "alarmsCotaSegmentLabel": "Cotes",
   "alarmsCotaValue": "Cota {meters} m",
   "alarmsVolume": "Volum de les alarmes",
+  "alarmsReorderHint": "Mantén premuda una alarma per moure-la",
+  "alarmsOrderError": "No s'ha pogut carregar o desar l'ordre de les alarmes",
   "@alarmsCotaValue": {
     "placeholders": {
       "meters": { "type": "int" }
@@ -414,6 +416,7 @@
   "alarmsFitaLabel": "Metres del punt",
   "alarmsFitaSelectMap": "Tria al mapa",
   "alarmsFitaNoPoint": "--",
+  "alarmsFitaReached": "Fita assolida",
   "selectFitaMapTitle": "Selecciona un punt",
   "selectFitaMapButton": "Acceptar",
   "selectFitaMapCancel": "CANCEL·LAR"

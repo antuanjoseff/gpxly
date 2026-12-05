@@ -5,7 +5,8 @@ class AlarmProgress {
   final double accDownProgress; // Progreso hacia el siguiente tramo de descenso
   final double cotaProgress; // Progreso hacia la siguiente cota (0.0 a 1.0)
   final double time;
-  final double fitaDistance; // Distancia al waypoint Fita en metros
+  final double? fitaDistance;
+  final double fitaProgress;
 
   const AlarmProgress({
     required this.distance,
@@ -13,6 +14,7 @@ class AlarmProgress {
     required this.accDownProgress,
     required this.cotaProgress,
     required this.time,
-    this.fitaDistance = 0.0,
+    this.fitaDistance,
+    this.fitaProgress = 0.0,
   });
 }
