@@ -15,6 +15,7 @@ import 'package:strack_rec/notifiers/helpers/track_sounds.dart';
 import 'package:strack_rec/notifiers/location_notifier.dart';
 import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
 import 'package:strack_rec/screens/fita_waypoint_selection_screen.dart';
+import 'package:strack_rec/screens/main_map/widgets/map_selection_reticle.dart';
 import 'package:strack_rec/screens/settings/tabs/alarm_settings_tab.dart';
 
 class _Location extends LocationNotifier {
@@ -65,18 +66,19 @@ class _Sounds implements TrackSounds {
 }
 
 class _MapController implements MapLibreMapController {
-  _MapController({this.target});
+  _MapController({this.target, this.zoom = 13});
 
   LatLng? target;
+  double zoom;
   final cameras = <dynamic>[];
-  final features = <List<dynamic>>[];
+  final sourceData = <String, Map<String, dynamic>>{};
   final layers = <String>[];
   final images = <String, Uint8List>{};
   SymbolLayerProperties? markerProperties;
 
   @override
   CameraPosition? get cameraPosition =>
-      target == null ? null : CameraPosition(target: target!);
+      target == null ? null : CameraPosition(target: target!, zoom: zoom);
 
   @override
   Future<bool?> animateCamera(CameraUpdate update, {Duration? duration}) async {
@@ -113,11 +115,41 @@ class _MapController implements MapLibreMapController {
   }
 
   @override
+  Future<void> addFillLayer(
+    String sourceId,
+    String layerId,
+    FillLayerProperties properties, {
+    String? belowLayerId,
+    bool enableInteraction = true,
+    String? sourceLayer,
+    double? minzoom,
+    double? maxzoom,
+    dynamic filter,
+  }) async {
+    layers.add(layerId);
+  }
+
+  @override
+  Future<void> addLineLayer(
+    String sourceId,
+    String layerId,
+    LineLayerProperties properties, {
+    String? belowLayerId,
+    bool enableInteraction = true,
+    String? sourceLayer,
+    double? minzoom,
+    double? maxzoom,
+    dynamic filter,
+  }) async {
+    layers.add(layerId);
+  }
+
+  @override
   Future<void> setGeoJsonSource(
     String sourceId,
     Map<String, dynamic> data,
   ) async {
-    features.add(data['features'] as List<dynamic>);
+    sourceData[sourceId] = data;
   }
 
   @override
@@ -141,8 +173,13 @@ void main() {
   testWidgets('map preserves the selected point and saves configuration', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.padding = const FakeViewPadding(bottom: 24);
+    addTearDown(tester.view.reset);
     final directory = Directory.systemTemp.createTempSync('fita-map-test-');
     final glyph = File('${directory.path}/glyphs/test/0-255.pbf');
     glyph.createSync(recursive: true);
@@ -204,53 +241,112 @@ void main() {
     });
     expect(find.byType(MapLibreMap), findsOneWidget);
     final map = tester.widget<MapLibreMap>(find.byType(MapLibreMap));
-    expect(map.initialCameraPosition.target, const LatLng(43, 4));
+    expect(map.initialCameraPosition.target, const LatLng(41, 2));
+    expect(map.initialCameraPosition.zoom, 13);
     expect(map.myLocationEnabled, isTrue);
     expect(map.myLocationTrackingMode, MyLocationTrackingMode.none);
+
+    final mapRect = tester.getRect(find.byType(MapLibreMap));
+    final reticleRect = tester.getRect(find.byType(MapFullScreenReticle));
+    final coordinates = find.text('Select on map: --');
+    final coordinatesRect = tester.getRect(coordinates);
+    final sliderRect = tester.getRect(find.byType(Slider));
+    expect(reticleRect, mapRect);
+    expect(coordinatesRect.top, greaterThan(mapRect.top));
+    expect(coordinatesRect.bottom, lessThan(mapRect.center.dy));
+    expect(sliderRect.top, greaterThan(mapRect.center.dy));
+    expect(sliderRect.bottom, lessThan(mapRect.bottom));
+    final cancelRect = tester.getRect(find.byIcon(Icons.close));
+    expect(cancelRect.bottom, lessThan(mapRect.bottom - 24));
+    expect(cancelRect.bottom, greaterThan(mapRect.bottom - 100));
+    final hitTargets = tester
+        .hitTestOnBinding(coordinatesRect.center)
+        .path
+        .map((entry) => entry.target);
+    expect(hitTargets, isNot(contains(tester.renderObject(coordinates))));
+    expect(hitTargets, contains(tester.renderObject(find.byType(MapLibreMap))));
 
     final controller = _MapController();
     map.onMapCreated!(controller);
     map.onStyleLoadedCallback!();
     await tester.runAsync(() async {
-      for (var i = 0; i < 50 && controller.features.isEmpty; i++) {
+      for (var i = 0; i < 50 && controller.sourceData.isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
         await tester.pump();
       }
     });
-    expect(controller.layers, ['fita_alarm_marker']);
+    expect(controller.layers, [
+      'fita_alarm_radius_fill',
+      'fita_alarm_radius_outline',
+      'fita_alarm_marker',
+    ]);
     expect(controller.images['fita_alarm_icon'], isNotEmpty);
     expect(controller.markerProperties?.iconImage, 'fita_alarm_icon');
     expect(controller.markerProperties?.iconSize, 0.3);
     expect(controller.markerProperties?.iconAnchor, 'bottom');
     expect(controller.markerProperties?.iconAllowOverlap, isTrue);
-    expect(controller.features.last.length, 1);
-    final marker = controller.features.last.single as Map<String, dynamic>;
+    final markerFeatures =
+        controller.sourceData['fita_alarm']!['features'] as List<dynamic>;
+    expect(markerFeatures, hasLength(1));
+    final marker = markerFeatures.single as Map<String, dynamic>;
     final geometry = marker['geometry'] as Map<String, dynamic>;
     expect(geometry['coordinates'], [4, 43]);
+    final radiusFeatures =
+        controller.sourceData['fita_alarm_radius']!['features']
+            as List<dynamic>;
+    expect(radiusFeatures, hasLength(1));
+    final radiusGeometry =
+        (radiusFeatures.single as Map<String, dynamic>)['geometry']
+            as Map<String, dynamic>;
+    expect(radiusGeometry['type'], 'Polygon');
+    expect(
+      (radiusGeometry['coordinates'] as List<dynamic>).single,
+      hasLength(65),
+    );
 
     map.onUserLocationUpdated!(_userLocation(41.1, 2.1));
     map.onUserLocationUpdated!(_userLocation(41.2, 2.2));
     await tester.pump();
-    expect(controller.cameras, isEmpty);
+    expect(controller.cameras, hasLength(1));
+    expect(controller.cameras.single, [
+      'newLatLng',
+      const LatLng(41.1, 2.1).toJson(),
+    ]);
 
     selectedPoint.value = null;
     await tester.pump();
-    expect(controller.features.last, isEmpty);
+    expect(controller.sourceData['fita_alarm']!['features'], isEmpty);
+    expect(
+      controller.sourceData['fita_alarm_radius']!['features'],
+      hasLength(1),
+    );
     map.onUserLocationUpdated!(_userLocation(41.1, 2.1));
     map.onUserLocationUpdated!(_userLocation(41.2, 2.2));
     await tester.pump();
     expect(controller.cameras, hasLength(1));
     selectedPoint.value = const LatLng(42, 3);
     await tester.pump();
-    expect(controller.features.last, hasLength(1));
+    expect(controller.sourceData['fita_alarm']!['features'], hasLength(1));
     final updatedMarker =
-        controller.features.last.single as Map<String, dynamic>;
+        (controller.sourceData['fita_alarm']!['features'] as List<dynamic>)
+                .single
+            as Map<String, dynamic>;
     expect((updatedMarker['geometry'] as Map<String, dynamic>)['coordinates'], [
       3,
       42,
     ]);
 
-    SharedPreferences.setMockInitialValues({});
+    controller.target = const LatLng(44, 5);
+    controller.zoom = 17.5;
+    map.onCameraIdle!();
+    await tester.pump();
+    await tester.pump();
+    expect(
+      (await SharedPreferences.getInstance()).getDouble('fita_map_zoom'),
+      17.5,
+    );
+
+    tester.view.reset();
     await tester.pumpWidget(
       ProviderScope(
         key: const ValueKey('alarm-settings'),
@@ -281,6 +377,24 @@ void main() {
     expect(screen.selectedPoint, const LatLng(42, 3));
     expect(screen.initialMeters, 50);
     expect(find.byType(AlertDialog), findsNothing);
+    await tester.runAsync(() async {
+      for (
+        var i = 0;
+        i < 50 && find.byType(MapLibreMap).evaluate().isEmpty;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    final firstMap = tester.widget<MapLibreMap>(find.byType(MapLibreMap));
+    expect(firstMap.initialCameraPosition.target, const LatLng(41, 2));
+    expect(firstMap.initialCameraPosition.zoom, 17.5);
+    firstMap.onMapCreated!(
+      _MapController(target: const LatLng(46, 6), zoom: 19.25),
+    );
+    firstMap.onCameraIdle!();
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.add));
     expect(tester.widget<Slider>(find.byType(Slider).last).value, 50);
     await tester.pump();
@@ -307,6 +421,8 @@ void main() {
       }
     });
     final selectionMap = tester.widget<MapLibreMap>(find.byType(MapLibreMap));
+    expect(selectionMap.initialCameraPosition.target, const LatLng(41, 2));
+    expect(selectionMap.initialCameraPosition.zoom, 19.25);
     selectionMap.onMapCreated!(_MapController(target: const LatLng(44, 5)));
     await tester.pump();
     tester.widget<Slider>(find.byType(Slider).last).onChanged!(10);
