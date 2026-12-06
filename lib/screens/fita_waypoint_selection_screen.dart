@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +32,9 @@ class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
 
 class _FitaWaypointSelectionScreenState
     extends ConsumerState<FitaWaypointSelectionScreen> {
+  static const _earthRadiusMeters = 6371008.8;
+  static const _circleSegments = 64;
+
   MapLibreMapController? mapController;
   String? _styleString;
   String? _pendingOfflineStyle;
@@ -51,7 +56,7 @@ class _FitaWaypointSelectionScreenState
   void didUpdateWidget(covariant FitaWaypointSelectionScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_styleReady && oldWidget.selectedPoint != widget.selectedPoint) {
-      _updateFitaMarker();
+      _updateFitaMapFeatures();
     }
   }
 
@@ -225,11 +230,8 @@ class _FitaWaypointSelectionScreenState
                           children: [
                             IconButton(
                               onPressed: _meters > 10
-                                  ? () => setState(
-                                      () => _meters = (_meters - 10).clamp(
-                                        10,
-                                        500,
-                                      ),
+                                  ? () => _setMeters(
+                                      (_meters - 10).clamp(10, 500),
                                     )
                                   : null,
                               icon: const Icon(Icons.remove),
@@ -242,17 +244,13 @@ class _FitaWaypointSelectionScreenState
                                 max: 500,
                                 divisions: 49,
                                 activeColor: AppColors.primary,
-                                onChanged: (value) =>
-                                    setState(() => _meters = value),
+                                onChanged: _setMeters,
                               ),
                             ),
                             IconButton(
                               onPressed: _meters < 500
-                                  ? () => setState(
-                                      () => _meters = (_meters + 10).clamp(
-                                        10,
-                                        500,
-                                      ),
+                                  ? () => _setMeters(
+                                      (_meters + 10).clamp(10, 500),
                                     )
                                   : null,
                               icon: const Icon(Icons.add),
@@ -331,6 +329,25 @@ class _FitaWaypointSelectionScreenState
         ),
       );
       if (!mounted) return;
+      await controller.addSource(
+        'fita_alarm_radius',
+        const GeojsonSourceProperties(
+          data: {'type': 'FeatureCollection', 'features': []},
+        ),
+      );
+      if (!mounted) return;
+      await controller.addFillLayer(
+        'fita_alarm_radius',
+        'fita_alarm_radius_fill',
+        const FillLayerProperties(fillColor: '#1565C0', fillOpacity: 0.16),
+      );
+      if (!mounted) return;
+      await controller.addLineLayer(
+        'fita_alarm_radius',
+        'fita_alarm_radius_outline',
+        const LineLayerProperties(lineColor: '#1565C0', lineWidth: 2),
+      );
+      if (!mounted) return;
       await controller.addLayer(
         'fita_alarm',
         'fita_alarm_marker',
@@ -344,13 +361,13 @@ class _FitaWaypointSelectionScreenState
       );
       if (!mounted) return;
       _styleReady = true;
-      await _updateFitaMarker();
+      await _updateFitaMapFeatures();
     } on PlatformException catch (error) {
       debugPrint('Error creating fita alarm marker: $error');
     }
   }
 
-  Future<void> _updateFitaMarker() async {
+  Future<void> _updateFitaMapFeatures() async {
     final controller = mapController;
     if (controller == null || !_styleReady) return;
     final point = widget.selectedPoint;
@@ -369,9 +386,65 @@ class _FitaWaypointSelectionScreenState
             },
         ],
       });
+      await controller.setGeoJsonSource(
+        'fita_alarm_radius',
+        _buildRadiusFeatureCollection(point, _meters),
+      );
     } on PlatformException catch (error) {
-      debugPrint('Error updating fita alarm marker: $error');
+      debugPrint('Error updating fita alarm map features: $error');
     }
+  }
+
+  void _setMeters(double meters) {
+    setState(() => _meters = meters);
+    _updateFitaMapFeatures();
+  }
+
+  Map<String, dynamic> _buildRadiusFeatureCollection(
+    LatLng? point,
+    double radiusMeters,
+  ) {
+    if (point == null) {
+      return {'type': 'FeatureCollection', 'features': []};
+    }
+
+    final latitude = point.latitude * math.pi / 180;
+    final longitude = point.longitude * math.pi / 180;
+    final angularDistance = radiusMeters / _earthRadiusMeters;
+    final coordinates = <List<double>>[];
+
+    for (var i = 0; i <= _circleSegments; i++) {
+      final bearing = 2 * math.pi * i / _circleSegments;
+      final destinationLatitude = math.asin(
+        math.sin(latitude) * math.cos(angularDistance) +
+            math.cos(latitude) * math.sin(angularDistance) * math.cos(bearing),
+      );
+      final destinationLongitude =
+          longitude +
+          math.atan2(
+            math.sin(bearing) * math.sin(angularDistance) * math.cos(latitude),
+            math.cos(angularDistance) -
+                math.sin(latitude) * math.sin(destinationLatitude),
+          );
+      coordinates.add([
+        destinationLongitude * 180 / math.pi,
+        destinationLatitude * 180 / math.pi,
+      ]);
+    }
+
+    return {
+      'type': 'FeatureCollection',
+      'features': [
+        {
+          'type': 'Feature',
+          'properties': <String, dynamic>{},
+          'geometry': {
+            'type': 'Polygon',
+            'coordinates': [coordinates],
+          },
+        },
+      ],
+    };
   }
 
   Future<void> _onUserLocationUpdated(UserLocation location) async {
