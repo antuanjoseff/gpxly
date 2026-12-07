@@ -418,7 +418,13 @@
   "alarmsFitaSelectMap": "Seleziona sulla mappa",
   "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Punto raggiunto",
-  "selectFitaMapTitle": "Seleziona un punto",
+  "selectFitaMapTitle": "Seleziona i punti",
   "selectFitaMapButton": "Accetta",
-  "selectFitaMapCancel": "ANNULLA"
+  "selectFitaMapCancel": "ANNULLA",
+  "selectFitaMapAddedPoints": "punti aggiunti",
+  "selectFitaMapNewPoint": "Nuovo",
+  "selectFitaMapNewPointRadius": "Raggio del nuovo punto",
+  "selectFitaMapAddPoint": "Aggiungi punto",
+  "selectFitaMapDeletePoint": "Elimina il punto selezionato",
+  "selectFitaMapDeleteAll": "Elimina tutto"
 }

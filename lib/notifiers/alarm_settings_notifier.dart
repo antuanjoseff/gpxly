@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strack_rec/models/alarm_progress.dart';
 import 'package:strack_rec/notifiers/helpers/alarm_engine.dart';
@@ -5,6 +8,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // 1. Primer definim l'enum fora de la classe (o importa'l si ja el tens en un fitxer de models)
 enum AltitudeViewMode { accumulated, absolute }
+
+class FitaWaypoint {
+  const FitaWaypoint({
+    required this.latitude,
+    required this.longitude,
+    required this.meters,
+    this.reached = false,
+  });
+
+  final double latitude;
+  final double longitude;
+  final double meters;
+  final bool reached;
+
+  Map<String, dynamic> toJson() => {
+    'latitude': latitude,
+    'longitude': longitude,
+    'meters': meters,
+    'reached': reached,
+  };
+
+  factory FitaWaypoint.fromJson(Map<String, dynamic> json) => FitaWaypoint(
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+    meters: (json['meters'] as num).toDouble(),
+    reached: json['reached'] as bool? ?? false,
+  );
+}
 
 class AlarmSettings {
   final bool distanceEnabled;
@@ -34,6 +65,7 @@ class AlarmSettings {
   final double? fitaLatitude;
   final double? fitaLongitude;
   final double fitaMeters;
+  final List<FitaWaypoint> fitaWaypoints;
   final int fitaAlarmCount;
   final bool fitaReached;
 
@@ -60,6 +92,7 @@ class AlarmSettings {
     this.fitaLatitude,
     this.fitaLongitude,
     this.fitaMeters = 50.0,
+    this.fitaWaypoints = const [],
     this.fitaAlarmCount = 0,
     this.fitaReached = false,
     // Per defecte obrim desnivell
@@ -87,6 +120,8 @@ class AlarmSettings {
     double? fitaLatitude,
     double? fitaLongitude,
     double? fitaMeters,
+    List<FitaWaypoint>? fitaWaypoints,
+    bool clearFitaLocation = false,
     int? fitaAlarmCount,
     bool? fitaReached,
     AltitudeViewMode? currentViewMode,
@@ -109,9 +144,14 @@ class AlarmSettings {
       cotaAlarmCount: cotaAlarmCount ?? this.cotaAlarmCount,
       timeAlarmCount: timeAlarmCount ?? this.timeAlarmCount,
       fitaEnabled: fitaEnabled ?? this.fitaEnabled,
-      fitaLatitude: fitaLatitude ?? this.fitaLatitude,
-      fitaLongitude: fitaLongitude ?? this.fitaLongitude,
+      fitaLatitude: clearFitaLocation
+          ? null
+          : fitaLatitude ?? this.fitaLatitude,
+      fitaLongitude: clearFitaLocation
+          ? null
+          : fitaLongitude ?? this.fitaLongitude,
       fitaMeters: fitaMeters ?? this.fitaMeters,
+      fitaWaypoints: fitaWaypoints ?? this.fitaWaypoints,
       fitaAlarmCount: fitaAlarmCount ?? this.fitaAlarmCount,
       fitaReached: fitaReached ?? this.fitaReached,
       currentViewMode: currentViewMode ?? this.currentViewMode,
@@ -172,6 +212,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       fitaLatitude: prefs.getDouble('alarm_fita_latitude'),
       fitaLongitude: prefs.getDouble('alarm_fita_longitude'),
       fitaMeters: prefs.getDouble('alarm_fita_meters') ?? 50.0,
+      fitaWaypoints: _loadFitaWaypoints(prefs),
       fitaReached: prefs.getBool('alarm_fita_reached') ?? false,
       currentViewMode: savedViewMode,
     );
@@ -183,30 +224,73 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     }
   }
 
+  List<FitaWaypoint> _loadFitaWaypoints(SharedPreferences prefs) {
+    final stored = prefs.getString('alarm_fita_waypoints');
+    if (stored != null) {
+      try {
+        return (jsonDecode(stored) as List<dynamic>)
+            .map(
+              (item) =>
+                  FitaWaypoint.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
+            .toList();
+      } on FormatException catch (error) {
+        debugPrint('Error loading fita waypoints: $error');
+      } on TypeError catch (error) {
+        debugPrint('Error loading fita waypoints: $error');
+      }
+    }
+
+    final latitude = prefs.getDouble('alarm_fita_latitude');
+    final longitude = prefs.getDouble('alarm_fita_longitude');
+    if (latitude == null || longitude == null) return const [];
+    return [
+      FitaWaypoint(
+        latitude: latitude,
+        longitude: longitude,
+        meters: prefs.getDouble('alarm_fita_meters') ?? 50.0,
+      ),
+    ];
+  }
+
   // Guardem la configuració i també si cada alarma està activa.
   Future<void> _saveToPrefs() async {
+    final settings = state;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('alarm_distance_enabled', state.distanceEnabled);
-    await prefs.setDouble('alarm_distance_meters', state.distanceMeters);
-    await prefs.setBool('alarm_acc_enabled', state.accEnabled);
-    await prefs.setDouble('alarm_acc_meters', state.accMeters);
-    await prefs.setBool('alarm_acc_down_enabled', state.accDownEnabled);
-    await prefs.setDouble('alarm_acc_down_meters', state.accDownMeters);
-    await prefs.setBool('alarm_cota_enabled', state.cotaEnabled);
-    await prefs.setDouble('alarm_cota_meters', state.cotaMeters);
-    await prefs.setBool('alarm_time_enabled', state.timeEnabled);
-    await prefs.setInt('alarm_time_seconds', state.timeSeconds);
-    await prefs.setDouble('alarm_volume', state.volume);
-    await prefs.setBool('alarm_fita_enabled', state.fitaEnabled);
-    if (state.fitaLatitude != null) {
-      await prefs.setDouble('alarm_fita_latitude', state.fitaLatitude!);
+    await prefs.setBool('alarm_distance_enabled', settings.distanceEnabled);
+    await prefs.setDouble('alarm_distance_meters', settings.distanceMeters);
+    await prefs.setBool('alarm_acc_enabled', settings.accEnabled);
+    await prefs.setDouble('alarm_acc_meters', settings.accMeters);
+    await prefs.setBool('alarm_acc_down_enabled', settings.accDownEnabled);
+    await prefs.setDouble('alarm_acc_down_meters', settings.accDownMeters);
+    await prefs.setBool('alarm_cota_enabled', settings.cotaEnabled);
+    await prefs.setDouble('alarm_cota_meters', settings.cotaMeters);
+    await prefs.setBool('alarm_time_enabled', settings.timeEnabled);
+    await prefs.setInt('alarm_time_seconds', settings.timeSeconds);
+    await prefs.setDouble('alarm_volume', settings.volume);
+    await prefs.setBool('alarm_fita_enabled', settings.fitaEnabled);
+    await prefs.setString(
+      'alarm_fita_waypoints',
+      jsonEncode(
+        settings.fitaWaypoints.map((point) => point.toJson()).toList(),
+      ),
+    );
+    if (settings.fitaLatitude != null) {
+      await prefs.setDouble('alarm_fita_latitude', settings.fitaLatitude!);
+    } else {
+      await prefs.remove('alarm_fita_latitude');
     }
-    if (state.fitaLongitude != null) {
-      await prefs.setDouble('alarm_fita_longitude', state.fitaLongitude!);
+    if (settings.fitaLongitude != null) {
+      await prefs.setDouble('alarm_fita_longitude', settings.fitaLongitude!);
+    } else {
+      await prefs.remove('alarm_fita_longitude');
     }
-    await prefs.setDouble('alarm_fita_meters', state.fitaMeters);
-    await prefs.setBool('alarm_fita_reached', state.fitaReached);
-    await prefs.setInt('alarm_altitude_view_mode', state.currentViewMode.index);
+    await prefs.setDouble('alarm_fita_meters', settings.fitaMeters);
+    await prefs.setBool('alarm_fita_reached', settings.fitaReached);
+    await prefs.setInt(
+      'alarm_altitude_view_mode',
+      settings.currentViewMode.index,
+    );
   }
 
   void _handleEngineTransition(bool before, bool after) {
@@ -344,10 +428,21 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
   void setFitaAlarm(bool enabled, double meters) {
     final before = _anyEnabled(state);
     final wasActive = state.fitaEnabled;
+    final waypoints = state.configuredFitaWaypoints;
+    final updatedWaypoints = [
+      for (var index = 0; index < waypoints.length; index++)
+        FitaWaypoint(
+          latitude: waypoints[index].latitude,
+          longitude: waypoints[index].longitude,
+          meters: index == 0 ? meters : waypoints[index].meters,
+          reached: enabled ? false : waypoints[index].reached,
+        ),
+    ];
 
     state = state.copyWith(
       fitaEnabled: enabled,
       fitaMeters: meters,
+      fitaWaypoints: updatedWaypoints,
       fitaAlarmCount: enabled ? 0 : state.fitaAlarmCount,
       fitaReached: enabled ? false : state.fitaReached,
     );
@@ -365,9 +460,16 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
   void setFitaLocation(double latitude, double longitude) {
     final changed =
         latitude != state.fitaLatitude || longitude != state.fitaLongitude;
+    final existing = state.configuredFitaWaypoints;
+    final meters = existing.isEmpty ? state.fitaMeters : existing.first.meters;
+    final waypoints = [
+      FitaWaypoint(latitude: latitude, longitude: longitude, meters: meters),
+      ...existing.skip(1),
+    ];
     state = state.copyWith(
       fitaLatitude: latitude,
       fitaLongitude: longitude,
+      fitaWaypoints: waypoints,
       fitaReached: changed ? false : state.fitaReached,
     );
     _saveToPrefs();
@@ -376,13 +478,40 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
 
   void clearFitaLocation() {
     state = state.copyWith(
-      fitaLatitude: null,
-      fitaLongitude: null,
+      clearFitaLocation: true,
+      fitaWaypoints: const [],
       fitaEnabled: false,
       fitaReached: false,
     );
     _saveToPrefs();
     _handleEngineTransition(true, _anyEnabled(state));
+    ref.read(alarmEngineProvider).refreshFitaProgress();
+  }
+
+  void setFitaWaypoints(List<FitaWaypoint> waypoints) {
+    final savedWaypoints = List<FitaWaypoint>.unmodifiable(waypoints);
+    final first = savedWaypoints.isEmpty ? null : savedWaypoints.first;
+    final before = _anyEnabled(state);
+    final previous = state.configuredFitaWaypoints;
+    var changed = previous.length != savedWaypoints.length;
+    for (var index = 0; !changed && index < previous.length; index++) {
+      changed =
+          previous[index].latitude != savedWaypoints[index].latitude ||
+          previous[index].longitude != savedWaypoints[index].longitude ||
+          previous[index].meters != savedWaypoints[index].meters ||
+          previous[index].reached != savedWaypoints[index].reached;
+    }
+    state = state.copyWith(
+      fitaWaypoints: savedWaypoints,
+      fitaLatitude: first?.latitude,
+      fitaLongitude: first?.longitude,
+      fitaMeters: first?.meters,
+      clearFitaLocation: first == null,
+      fitaEnabled: first == null ? false : state.fitaEnabled,
+      fitaReached: changed ? false : state.fitaReached,
+    );
+    _saveToPrefs();
+    _handleEngineTransition(before, _anyEnabled(state));
     ref.read(alarmEngineProvider).refreshFitaProgress();
   }
 
@@ -396,6 +525,47 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     );
     _saveToPrefs();
     _handleEngineTransition(before, _anyEnabled(state));
+  }
+
+  void completeFitaWaypoint(int index) {
+    final waypoints = state.configuredFitaWaypoints;
+    if (index < 0 || index >= waypoints.length || waypoints[index].reached) {
+      return;
+    }
+
+    final updated = List<FitaWaypoint>.of(waypoints);
+    final waypoint = updated[index];
+    updated[index] = FitaWaypoint(
+      latitude: waypoint.latitude,
+      longitude: waypoint.longitude,
+      meters: waypoint.meters,
+      reached: true,
+    );
+    final allReached = updated.every((point) => point.reached);
+    final wasActive = state.fitaEnabled;
+    state = state.copyWith(
+      fitaWaypoints: List<FitaWaypoint>.unmodifiable(updated),
+      fitaEnabled: allReached ? false : state.fitaEnabled,
+      fitaAlarmCount: state.fitaAlarmCount + 1,
+      fitaReached: allReached,
+    );
+    _saveToPrefs();
+    if (allReached) _handleEngineTransition(wasActive, _anyEnabled(state));
+    ref.read(alarmEngineProvider).refreshFitaProgress();
+  }
+}
+
+extension AlarmSettingsFitaWaypoints on AlarmSettings {
+  List<FitaWaypoint> get configuredFitaWaypoints {
+    if (fitaWaypoints.isNotEmpty) return fitaWaypoints;
+    if (fitaLatitude == null || fitaLongitude == null) return const [];
+    return [
+      FitaWaypoint(
+        latitude: fitaLatitude!,
+        longitude: fitaLongitude!,
+        meters: fitaMeters,
+      ),
+    ];
   }
 }
 

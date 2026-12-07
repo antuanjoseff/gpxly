@@ -417,7 +417,13 @@
 "alarmsFitaSelectMap": "Op der Kaart wielen",
 "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Punkt erreecht",
-"selectFitaMapTitle": "Wielen en Punkt",
+"selectFitaMapTitle": "Punkte wielen",
 "selectFitaMapButton": "Akzeptéieren",
-"selectFitaMapCancel": "OFBRIECHEN"
+"selectFitaMapCancel": "OFBRIECHEN",
+"selectFitaMapAddedPoints": "Punkte bäigesat",
+"selectFitaMapNewPoint": "Nei",
+"selectFitaMapNewPointRadius": "Radius vum neie Punkt",
+"selectFitaMapAddPoint": "Punkt derbäisetzen",
+"selectFitaMapDeletePoint": "Ausgewielte Punkt läschen",
+"selectFitaMapDeleteAll": "All läschen"
 }

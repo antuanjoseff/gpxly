@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' show Point;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +50,17 @@ class _Settings extends AlarmSettingsNotifier {
   }
 }
 
+class _MultipleWaypointSettings extends AlarmSettingsNotifier {
+  @override
+  AlarmSettings build() => const AlarmSettings(
+    fitaEnabled: true,
+    fitaWaypoints: [
+      FitaWaypoint(latitude: 42, longitude: 3, meters: 50),
+      FitaWaypoint(latitude: 43, longitude: 4, meters: 120),
+    ],
+  );
+}
+
 class _OfflineMaps extends OfflineMapsNotifier {
   @override
   OfflineMapsState build() => const OfflineMapsState(
@@ -74,6 +86,8 @@ class _MapController implements MapLibreMapController {
   final sourceData = <String, Map<String, dynamic>>{};
   final layers = <String>[];
   final images = <String, Uint8List>{};
+  @override
+  final onFeatureTapped = <OnFeatureInteractionCallback>[];
   SymbolLayerProperties? markerProperties;
 
   @override
@@ -111,7 +125,9 @@ class _MapController implements MapLibreMapController {
     dynamic filter,
   }) async {
     layers.add(layerId);
-    if (properties is SymbolLayerProperties) markerProperties = properties;
+    if (properties is SymbolLayerProperties && layerId == 'fita_alarm_marker') {
+      markerProperties = properties;
+    }
   }
 
   @override
@@ -169,6 +185,35 @@ UserLocation _userLocation(double latitude, double longitude) => UserLocation(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('each fita alarm completion marks only that waypoint reached', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(
+      overrides: [
+        alarmSettingsProvider.overrideWith(_MultipleWaypointSettings.new),
+        locationProvider.overrideWith(_Location.new),
+        alarmEngineProvider.overrideWith(
+          (ref) => AlarmEngine(ref, sounds: _Sounds()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(alarmSettingsProvider.notifier);
+
+    notifier.completeFitaWaypoint(0);
+    var settings = container.read(alarmSettingsProvider);
+    expect(settings.fitaEnabled, isTrue);
+    expect(settings.fitaReached, isFalse);
+    expect(settings.fitaWaypoints[0].reached, isTrue);
+    expect(settings.fitaWaypoints[1].reached, isFalse);
+
+    notifier.completeFitaWaypoint(1);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    settings = container.read(alarmSettingsProvider);
+    expect(settings.fitaEnabled, isFalse);
+    expect(settings.fitaReached, isTrue);
+    expect(settings.fitaWaypoints.every((point) => point.reached), isTrue);
+  });
 
   testWidgets('map preserves the selected point and saves configuration', (
     tester,
@@ -247,11 +292,14 @@ void main() {
     expect(map.myLocationTrackingMode, MyLocationTrackingMode.none);
 
     final mapRect = tester.getRect(find.byType(MapLibreMap));
-    final reticleRect = tester.getRect(find.byType(MapFullScreenReticle));
-    final coordinates = find.text('Select on map: --');
+    final coordinates = find.textContaining('New: --');
     final coordinatesRect = tester.getRect(coordinates);
+    expect(find.byType(Slider), findsNothing);
+    await tester.tap(find.text('Add waypoint'));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 10);
     final sliderRect = tester.getRect(find.byType(Slider));
-    expect(reticleRect, mapRect);
+    expect(find.byType(MapFullScreenReticle), findsNothing);
     expect(coordinatesRect.top, greaterThan(mapRect.top));
     expect(coordinatesRect.bottom, lessThan(mapRect.center.dy));
     expect(sliderRect.top, greaterThan(mapRect.center.dy));
@@ -278,7 +326,12 @@ void main() {
     expect(controller.layers, [
       'fita_alarm_radius_fill',
       'fita_alarm_radius_outline',
+      'fita_alarm_selected_radius_fill',
+      'fita_alarm_selected_radius_outline',
       'fita_alarm_marker',
+      'fita_alarm_reached_marker',
+      'fita_alarm_preview_marker',
+      'fita_alarm_selected_marker',
     ]);
     expect(controller.images['fita_alarm_icon'], isNotEmpty);
     expect(controller.markerProperties?.iconImage, 'fita_alarm_icon');
@@ -294,9 +347,9 @@ void main() {
     final radiusFeatures =
         controller.sourceData['fita_alarm_radius']!['features']
             as List<dynamic>;
-    expect(radiusFeatures, hasLength(1));
+    expect(radiusFeatures, hasLength(2));
     final radiusGeometry =
-        (radiusFeatures.single as Map<String, dynamic>)['geometry']
+        (radiusFeatures.first as Map<String, dynamic>)['geometry']
             as Map<String, dynamic>;
     expect(radiusGeometry['type'], 'Polygon');
     expect(
@@ -335,6 +388,18 @@ void main() {
       3,
       42,
     ]);
+    map.onMapClick!(const Point<double>(0, 0), const LatLng(42, 3));
+    await tester.pump();
+    expect(find.text('Delete selected point'), findsOneWidget);
+    expect(
+      controller.sourceData['fita_alarm_selected']!['features'],
+      hasLength(1),
+    );
+    await tester.tap(find.text('Delete selected point'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DELETE'));
+    await tester.pumpAndSettle();
+    expect(controller.sourceData['fita_alarm']!['features'], isEmpty);
 
     controller.target = const LatLng(44, 5);
     controller.zoom = 17.5;
@@ -395,11 +460,19 @@ void main() {
     );
     firstMap.onCameraIdle!();
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.add));
-    expect(tester.widget<Slider>(find.byType(Slider).last).value, 50);
+    expect(find.byType(Slider), findsNothing);
+    expect(find.text('CANCEL·LAR'), findsNothing);
+    await tester.tap(find.text('Afegir fita'));
     await tester.pump();
-    expect(tester.widget<Slider>(find.byType(Slider).last).value, 60);
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 10);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 20);
     await tester.tap(find.text('CANCEL·LAR'));
+    await tester.pump();
+    expect(find.byType(Slider), findsNothing);
+    expect(find.text('Afegir fita'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(AlarmSettingsTab)),
@@ -425,6 +498,8 @@ void main() {
     expect(selectionMap.initialCameraPosition.zoom, 19.25);
     selectionMap.onMapCreated!(_MapController(target: const LatLng(44, 5)));
     await tester.pump();
+    await tester.tap(find.text('Afegir fita'));
+    await tester.pump();
     tester.widget<Slider>(find.byType(Slider).last).onChanged!(10);
     await tester.pump();
     expect(
@@ -446,11 +521,19 @@ void main() {
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
     await tester.tap(find.text('Desa'));
+    await tester.pump();
+    expect(find.byType(Slider), findsNothing);
+    expect(find.text('Afegir fita'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     final settings = container.read(alarmSettingsProvider);
-    expect(settings.fitaLatitude, 44);
-    expect(settings.fitaLongitude, 5);
-    expect(settings.fitaMeters, 60);
+    expect(settings.fitaLatitude, 42);
+    expect(settings.fitaLongitude, 3);
+    expect(settings.fitaMeters, 50);
+    expect(settings.configuredFitaWaypoints, hasLength(2));
+    expect(settings.configuredFitaWaypoints.last.latitude, 44);
+    expect(settings.configuredFitaWaypoints.last.longitude, 5);
+    expect(settings.configuredFitaWaypoints.last.meters, 60);
     expect(settings.fitaEnabled, isFalse);
     expect(tester.takeException(), isNull);
     debugDefaultTargetPlatformOverride = null;

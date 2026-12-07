@@ -23,8 +23,8 @@ class AlarmEngine {
   double _distanceAccumulated = 0.0;
 
   // Fita (Waypoint)
-  LatLng? _fitaProgressPoint;
-  double? _fitaInitialDistance;
+  String? _fitaProgressConfiguration;
+  final Map<String, double> _fitaInitialDistances = {};
 
   // LÒGICA 1: Desnivell Acumulat (acc)
   double _smoothedAlt = -1.0;
@@ -104,14 +104,8 @@ class AlarmEngine {
       _checkDistanceAlarm(pos, settings.distanceMeters);
     }
 
-    if (settings.fitaEnabled &&
-        settings.fitaLatitude != null &&
-        settings.fitaLongitude != null) {
-      _checkFitaAlarm(
-        pos,
-        LatLng(settings.fitaLatitude!, settings.fitaLongitude!),
-        settings.fitaMeters,
-      );
+    if (settings.fitaEnabled) {
+      _checkFitaAlarm(pos, settings.configuredFitaWaypoints);
     }
 
     if (gpsAltitude > 0.1) {
@@ -226,24 +220,38 @@ class AlarmEngine {
 
   void _emitProgress() {
     final s = rootRef.read(alarmSettingsProvider);
-    final point =
-        s.fitaEnabled && s.fitaLatitude != null && s.fitaLongitude != null
-        ? LatLng(s.fitaLatitude!, s.fitaLongitude!)
-        : null;
-    if (point != _fitaProgressPoint) {
-      _fitaProgressPoint = point;
-      _fitaInitialDistance = null;
+    final waypoints = s.fitaEnabled ? s.configuredFitaWaypoints : const [];
+    final configuration = waypoints
+        .map((point) => '${point.latitude},${point.longitude},${point.meters}')
+        .join(';');
+    if (configuration != _fitaProgressConfiguration) {
+      _fitaProgressConfiguration = configuration;
+      _fitaInitialDistances.clear();
     }
     final position = rootRef.read(locationProvider)?.position;
     double? fitaDistance;
     double fitaProgress = 0;
-    if (point != null && position != null) {
-      fitaDistance = _distanceBetween(position, point);
-      _fitaInitialDistance ??= fitaDistance;
-      final span = _fitaInitialDistance! - s.fitaMeters;
-      fitaProgress = span > 0
-          ? ((_fitaInitialDistance! - fitaDistance) / span).clamp(0.0, 1.0)
-          : (fitaDistance <= s.fitaMeters ? 1.0 : 0.0);
+    if (waypoints.isNotEmpty && position != null) {
+      fitaProgress = 0;
+      for (final waypoint in waypoints) {
+        if (waypoint.reached) continue;
+        final point = LatLng(waypoint.latitude, waypoint.longitude);
+        final distance = _distanceBetween(position, point);
+        final key =
+            '${waypoint.latitude},${waypoint.longitude},${waypoint.meters}';
+        final initialDistance = _fitaInitialDistances.putIfAbsent(
+          key,
+          () => distance,
+        );
+        final span = initialDistance - waypoint.meters;
+        final progress = span > 0
+            ? ((initialDistance - distance) / span).clamp(0.0, 1.0)
+            : (distance <= waypoint.meters ? 1.0 : 0.0);
+        if (fitaDistance == null || distance < fitaDistance) {
+          fitaDistance = distance;
+        }
+        if (progress > fitaProgress) fitaProgress = progress;
+      }
     }
 
     print("--- EMIT PROGRESS ---");
@@ -310,11 +318,21 @@ class AlarmEngine {
     }
   }
 
-  void _checkFitaAlarm(LatLng currentPos, LatLng fitaPoint, double threshold) {
-    final distance = _distanceBetween(currentPos, fitaPoint);
-    if (distance <= threshold) {
-      sounds.playFitaAlarm();
-      rootRef.read(alarmSettingsProvider.notifier).completeFitaAlarm();
+  void _checkFitaAlarm(LatLng currentPos, List<FitaWaypoint> waypoints) {
+    for (var index = 0; index < waypoints.length; index++) {
+      final waypoint = waypoints[index];
+      if (waypoint.reached) continue;
+      final distance = _distanceBetween(
+        currentPos,
+        LatLng(waypoint.latitude, waypoint.longitude),
+      );
+      if (distance <= waypoint.meters) {
+        sounds.playFitaAlarm();
+        rootRef
+            .read(alarmSettingsProvider.notifier)
+            .completeFitaWaypoint(index);
+        return;
+      }
     }
   }
 

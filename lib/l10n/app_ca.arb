@@ -417,7 +417,13 @@
   "alarmsFitaSelectMap": "Tria al mapa",
   "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Fita assolida",
-  "selectFitaMapTitle": "Selecciona un punt",
+  "selectFitaMapTitle": "Selecciona els punts",
   "selectFitaMapButton": "Acceptar",
-  "selectFitaMapCancel": "CANCEL·LAR"
+  "selectFitaMapCancel": "CANCEL·LAR",
+  "selectFitaMapAddedPoints": "punts afegits",
+  "selectFitaMapNewPoint": "Nou",
+  "selectFitaMapNewPointRadius": "Metres del nou punt",
+  "selectFitaMapAddPoint": "Afegir fita",
+  "selectFitaMapDeletePoint": "Eliminar punt seleccionat",
+  "selectFitaMapDeleteAll": "Esborrar tot"
 }

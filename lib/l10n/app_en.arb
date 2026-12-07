@@ -425,7 +425,13 @@
   "alarmsFitaSelectMap": "Select on map",
   "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Waypoint reached",
-  "selectFitaMapTitle": "Select a point",
+  "selectFitaMapTitle": "Select points",
   "selectFitaMapButton": "Accept",
-  "selectFitaMapCancel": "CANCEL"
+  "selectFitaMapCancel": "CANCEL",
+  "selectFitaMapAddedPoints": "points added",
+  "selectFitaMapNewPoint": "New",
+  "selectFitaMapNewPointRadius": "New point radius",
+  "selectFitaMapAddPoint": "Add waypoint",
+  "selectFitaMapDeletePoint": "Delete selected point",
+  "selectFitaMapDeleteAll": "Delete all"
 }

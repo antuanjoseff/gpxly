@@ -1019,11 +1019,29 @@ class AppLocalizationsDa extends AppLocalizations {
   String get alarmsFitaReached => 'Vejpunkt nået';
 
   @override
-  String get selectFitaMapTitle => 'Vælg et punkt';
+  String get selectFitaMapTitle => 'Vælg punkter';
 
   @override
   String get selectFitaMapButton => 'Accepter';
 
   @override
   String get selectFitaMapCancel => 'ANNULLER';
+
+  @override
+  String get selectFitaMapAddedPoints => 'punkter tilføjet';
+
+  @override
+  String get selectFitaMapNewPoint => 'Ny';
+
+  @override
+  String get selectFitaMapNewPointRadius => 'Radius for nyt punkt';
+
+  @override
+  String get selectFitaMapAddPoint => 'Tilføj vejpunkt';
+
+  @override
+  String get selectFitaMapDeletePoint => 'Slet valgt punkt';
+
+  @override
+  String get selectFitaMapDeleteAll => 'Slet alle';
 }

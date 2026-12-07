@@ -2107,7 +2107,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectFitaMapTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select a point'**
+  /// **'Select points'**
   String get selectFitaMapTitle;
 
   /// No description provided for @selectFitaMapButton.
@@ -2121,6 +2121,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CANCEL'**
   String get selectFitaMapCancel;
+
+  /// No description provided for @selectFitaMapAddedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'points added'**
+  String get selectFitaMapAddedPoints;
+
+  /// No description provided for @selectFitaMapNewPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get selectFitaMapNewPoint;
+
+  /// No description provided for @selectFitaMapNewPointRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'New point radius'**
+  String get selectFitaMapNewPointRadius;
+
+  /// No description provided for @selectFitaMapAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add waypoint'**
+  String get selectFitaMapAddPoint;
+
+  /// No description provided for @selectFitaMapDeletePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected point'**
+  String get selectFitaMapDeletePoint;
+
+  /// No description provided for @selectFitaMapDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get selectFitaMapDeleteAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

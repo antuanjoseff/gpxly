@@ -16,7 +16,6 @@ import 'package:strack_rec/notifiers/helpers/alarm_engine.dart';
 import 'package:strack_rec/notifiers/helpers/track_sounds.dart';
 import 'package:strack_rec/notifiers/location_notifier.dart';
 import 'package:strack_rec/screens/fita_waypoint_selection_screen.dart';
-import 'package:strack_rec/screens/main_map/widgets/map_selection_reticle.dart';
 import 'package:strack_rec/screens/settings/tabs/alarm_settings_tab.dart';
 
 class PreviewSettings extends AlarmSettingsNotifier {
@@ -473,15 +472,15 @@ void main() {
       final screen = find.byType(FitaWaypointSelectionScreen);
       final label = AppLocalizations.of(
         tester.element(screen),
-      )!.alarmsFitaLabel;
+      )!.selectFitaMapNewPointRadius;
       expect(find.text(label), findsOneWidget, reason: '$locale');
       expect(find.text('50 m'), findsOneWidget, reason: '$locale');
-      final reticle = find.byType(MapFullScreenReticle);
       expect(
-        tester.getBottomLeft(reticle).dy,
-        lessThan(tester.getTopLeft(find.text(label)).dy),
+        tester.getRect(find.text(label)).bottom,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(Slider)).dy),
         reason: '$locale',
       );
+      expect(tester.takeException(), isNull, reason: '$locale');
       expect(tester.takeException(), isNull, reason: '$locale');
     }
   });
@@ -532,7 +531,7 @@ void main() {
       await tester.pumpAndSettle();
       for (final (title, values) in [
         ('Distància', ['100 m']),
-        ('Fita', ['320 m', '< 50 m']),
+        ('Fita', ['< 50 m']),
         ('Cotes', ['Cota 500 m']),
         ('Desnivell ↑', ['+ 100 m']),
         ('Desnivell ↓', ['- 100 m']),
@@ -584,7 +583,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('41.9831, 2.8663'), findsNothing);
-    expect(find.text('--'), findsOneWidget);
+    expect(find.text('--'), findsNothing);
     progress.add(
       const AlarmProgress(
         distance: 0,
@@ -597,21 +596,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final currentDistance = find.text('320 m');
     final distance = find.text('< 50 m');
-    expect(currentDistance, findsOneWidget);
+    expect(find.text('320 m'), findsNothing);
     expect(distance, findsOneWidget);
     expect(
-      tester.getBottomLeft(currentDistance).dy,
-      lessThanOrEqualTo(tester.getTopLeft(distance).dy),
-    );
-    expect(
       tester.getBottomLeft(find.text('Fita')).dy,
-      lessThanOrEqualTo(tester.getTopLeft(currentDistance).dy),
+      lessThanOrEqualTo(tester.getTopLeft(distance).dy),
     );
     for (final value in [
       '100 m',
-      '320 m',
       'Cota 500 m',
       '+ 100 m',
       '- 100 m',
@@ -708,7 +701,7 @@ void main() {
     await tester.tap(find.text('Fita'));
     await tester.pumpAndSettle();
     expect(find.text('Fita assolida'), findsNothing);
-    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
     final settings = ProviderScope.containerOf(
       tester.element(find.byType(AlarmSettingsTab)),
     ).read(alarmSettingsProvider);
@@ -816,7 +809,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     final title = find.text('Fita');
-    final currentDistance = find.text('12.5 km');
     final distance = find.text('< 50 m');
     final card = find.ancestor(
       of: title,
@@ -824,16 +816,20 @@ void main() {
         (widget) => widget is Semantics && widget.properties.label == 'Fita',
       ),
     );
+    final counts = find
+        .descendant(of: card, matching: find.byIcon(Icons.location_on))
+        .last;
+    expect(find.text('12.5 km'), findsNothing);
     expect(
-      tester.getRect(currentDistance).right,
+      tester.getRect(counts).right,
       lessThanOrEqualTo(tester.getRect(card).right),
     );
     expect(
       tester.getBottomLeft(title).dy,
-      lessThanOrEqualTo(tester.getTopLeft(currentDistance).dy),
+      lessThanOrEqualTo(tester.getTopLeft(counts).dy),
     );
     expect(
-      tester.getBottomLeft(currentDistance).dy,
+      tester.getBottomLeft(counts).dy,
       lessThanOrEqualTo(tester.getTopLeft(distance).dy),
     );
     expect(tester.takeException(), isNull);

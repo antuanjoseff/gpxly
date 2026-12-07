@@ -417,7 +417,13 @@
   "alarmsFitaSelectMap": "Vælg på kort",
   "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Vejpunkt nået",
-  "selectFitaMapTitle": "Vælg et punkt",
+  "selectFitaMapTitle": "Vælg punkter",
   "selectFitaMapButton": "Accepter",
-  "selectFitaMapCancel": "ANNULLER"
+  "selectFitaMapCancel": "ANNULLER",
+  "selectFitaMapAddedPoints": "punkter tilføjet",
+  "selectFitaMapNewPoint": "Ny",
+  "selectFitaMapNewPointRadius": "Radius for nyt punkt",
+  "selectFitaMapAddPoint": "Tilføj vejpunkt",
+  "selectFitaMapDeletePoint": "Slet valgt punkt",
+  "selectFitaMapDeleteAll": "Slet alle"
 }

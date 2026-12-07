@@ -417,7 +417,13 @@
 "alarmsFitaSelectMap": "Auf Karte auswählen",
 "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Wegpunkt erreicht",
-"selectFitaMapTitle": "Punkt auswählen",
+"selectFitaMapTitle": "Punkte auswählen",
 "selectFitaMapButton": "Akzeptieren",
-"selectFitaMapCancel": "ABBRECHEN"
+"selectFitaMapCancel": "ABBRECHEN",
+"selectFitaMapAddedPoints": "Punkte hinzugefügt",
+"selectFitaMapNewPoint": "Neu",
+"selectFitaMapNewPointRadius": "Radius des neuen Punkts",
+"selectFitaMapAddPoint": "Wegpunkt hinzufügen",
+"selectFitaMapDeletePoint": "Ausgewählten Punkt löschen",
+"selectFitaMapDeleteAll": "Alle löschen"
 }

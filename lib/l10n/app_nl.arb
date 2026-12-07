@@ -417,7 +417,13 @@
 "alarmsFitaSelectMap": "Selecteer op kaart",
 "alarmsFitaNoPoint": "--",
   "alarmsFitaReached": "Waypoint bereikt",
-"selectFitaMapTitle": "Selecteer een punt",
+"selectFitaMapTitle": "Selecteer punten",
 "selectFitaMapButton": "Accepteren",
-"selectFitaMapCancel": "ANNULEREN"
+"selectFitaMapCancel": "ANNULEREN",
+"selectFitaMapAddedPoints": "punten toegevoegd",
+"selectFitaMapNewPoint": "Nieuw",
+"selectFitaMapNewPointRadius": "Straal van nieuw punt",
+"selectFitaMapAddPoint": "Waypoint toevoegen",
+"selectFitaMapDeletePoint": "Geselecteerd punt verwijderen",
+"selectFitaMapDeleteAll": "Alles verwijderen"
 }

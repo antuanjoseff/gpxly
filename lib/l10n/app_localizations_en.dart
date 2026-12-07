@@ -1019,11 +1019,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmsFitaReached => 'Waypoint reached';
 
   @override
-  String get selectFitaMapTitle => 'Select a point';
+  String get selectFitaMapTitle => 'Select points';
 
   @override
   String get selectFitaMapButton => 'Accept';
 
   @override
   String get selectFitaMapCancel => 'CANCEL';
+
+  @override
+  String get selectFitaMapAddedPoints => 'points added';
+
+  @override
+  String get selectFitaMapNewPoint => 'New';
+
+  @override
+  String get selectFitaMapNewPointRadius => 'New point radius';
+
+  @override
+  String get selectFitaMapAddPoint => 'Add waypoint';
+
+  @override
+  String get selectFitaMapDeletePoint => 'Delete selected point';
+
+  @override
+  String get selectFitaMapDeleteAll => 'Delete all';
 }

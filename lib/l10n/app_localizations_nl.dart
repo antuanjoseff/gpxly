@@ -1019,13 +1019,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
-  String get selectFitaMapTitle => 'Selecteer een punt';
+  String get selectFitaMapTitle => 'Selecteer punten';
 
   @override
   String get selectFitaMapButton => 'Accepteren';
 
   @override
   String get selectFitaMapCancel => 'ANNULEREN';
+
+  @override
+  String get selectFitaMapAddedPoints => 'punten toegevoegd';
+
+  @override
+  String get selectFitaMapNewPoint => 'Nieuw';
+
+  @override
+  String get selectFitaMapNewPointRadius => 'Straal van nieuw punt';
+
+  @override
+  String get selectFitaMapAddPoint => 'Waypoint toevoegen';
+
+  @override
+  String get selectFitaMapDeletePoint => 'Geselecteerd punt verwijderen';
+
+  @override
+  String get selectFitaMapDeleteAll => 'Alles verwijderen';
 }
 
 /// The translations for Dutch Flemish, as used in Belgium (`nl_BE`).
@@ -2043,11 +2061,29 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
-  String get selectFitaMapTitle => 'Selecteer een punt';
+  String get selectFitaMapTitle => 'Selecteer punten';
 
   @override
   String get selectFitaMapButton => 'Accepteren';
 
   @override
   String get selectFitaMapCancel => 'ANNULEREN';
+
+  @override
+  String get selectFitaMapAddedPoints => 'punten toegevoegd';
+
+  @override
+  String get selectFitaMapNewPoint => 'Nieuw';
+
+  @override
+  String get selectFitaMapNewPointRadius => 'Straal van nieuw punt';
+
+  @override
+  String get selectFitaMapAddPoint => 'Waypoint toevoegen';
+
+  @override
+  String get selectFitaMapDeletePoint => 'Geselecteerd punt verwijderen';
+
+  @override
+  String get selectFitaMapDeleteAll => 'Alles verwijderen';
 }
