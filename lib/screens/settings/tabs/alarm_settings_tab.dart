@@ -209,9 +209,21 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
           ref.read(alarmSettingsProvider).fitaEnabled,
           v,
         ),
-        onToggle: () {
+        onToggle: () async {
           final s = ref.read(alarmSettingsProvider);
-          notifier.setFitaAlarm(!s.fitaEnabled, s.fitaMeters);
+          if (!s.fitaEnabled && s.configuredFitaWaypoints.isEmpty) return;
+          var resetReached = true;
+          if (!s.fitaEnabled &&
+              s.configuredFitaWaypoints.every((w) => w.reached)) {
+            final answer = await _askResetFitaWaypoints();
+            if (answer == null) return;
+            resetReached = answer;
+          }
+          notifier.setFitaAlarm(
+            !s.fitaEnabled,
+            s.fitaMeters,
+            resetReached: resetReached,
+          );
         },
         onPlaySound: sounds.playFitaAlarm,
         fita: true,
@@ -524,13 +536,22 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
                                     onPlaySound: onPlaySound,
                                   )
                                 : _buildSoundIcon(icon, active, onPlaySound),
-                            IconButton(
-                              onPressed: onConfigure,
-                              tooltip:
+                            // GestureDetector opac amb àrea ampla: evita que el toc
+                            // arribi al GestureDetector de la cel·la (onToggle).
+                            Tooltip(
+                              message:
                                   '${AppLocalizations.of(context)!.settings}: $title',
-                              icon: const Icon(Icons.tune),
-                              color: Colors.grey.shade500,
-                              visualDensity: VisualDensity.compact,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: onConfigure,
+                                child: const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: Icon(
+                                    Icons.settings,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -760,6 +781,26 @@ class _AlarmSettingsTabState extends ConsumerState<AlarmSettingsTab> {
     if (!mounted || result == null) return;
     final notifier = ref.read(alarmSettingsProvider.notifier);
     notifier.setFitaWaypoints(result);
+  }
+
+  Future<bool?> _askResetFitaWaypoints() {
+    final t = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(t.alarmsFitaResetConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(t.alarmsFitaResetKeep),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(t.alarmsFitaResetYes),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _showConfiguration({

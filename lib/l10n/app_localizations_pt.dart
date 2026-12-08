@@ -1019,7 +1019,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get alarmsFitaReached => 'Ponto alcançado';
 
   @override
-  String get selectFitaMapTitle => 'Selecione os pontos';
+  String get selectFitaMapTitle => 'Pontos';
 
   @override
   String get selectFitaMapButton => 'Aceitar';
@@ -1034,14 +1034,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Novo';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Raio do novo ponto';
+  String get selectFitaMapNewPointRadius => 'Raio de proximidade';
 
   @override
-  String get selectFitaMapAddPoint => 'Adicionar ponto';
+  String get selectFitaMapDragHint => 'Modo de edição: arraste o ponto roxo';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'A editar ponto';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Novo ponto';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Arraste o ícone no mapa para o mover ou ajuste o raio.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Adicionar';
 
   @override
   String get selectFitaMapDeletePoint => 'Excluir ponto selecionado';
 
   @override
   String get selectFitaMapDeleteAll => 'Excluir todos';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Deseja excluir todos os pontos?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Deseja reiniciar todos os pontos? Os já alcançados voltarão a ficar pendentes.';
+
+  @override
+  String get alarmsFitaResetYes => 'REINICIAR';
+
+  @override
+  String get alarmsFitaResetKeep => 'MANTER';
 }

@@ -11,6 +11,7 @@ import 'package:strack_rec/models/navigation_state.dart';
 import 'package:strack_rec/models/track.dart';
 import 'package:strack_rec/models/user_position.dart';
 import 'package:strack_rec/models/waypoint.dart';
+import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
 import 'package:strack_rec/notifiers/elevation_selection_provider.dart';
 import 'package:strack_rec/notifiers/gps_speed_notifier.dart';
 import 'package:strack_rec/notifiers/helpers/elevation_magnet_helper.dart';
@@ -145,6 +146,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
       isCurrent: isStyleGenerationCurrent,
     );
     if (!isStyleGenerationCurrent()) return;
+    await setupFitaAlarmLayer(
+      mapController!,
+      isCurrent: isStyleGenerationCurrent,
+    );
+    if (!isStyleGenerationCurrent()) return;
 
     // 🚀 CORRECCIÓ DEFINITIVA 1 (Ruta gravada):
     // Creem un objecte LineLayerProperties real tal com demana MapLibre.
@@ -214,6 +220,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
       mapController!,
       'waypoints_imported_source',
       ref.read(importedWaypointsProvider),
+    );
+    final alarmSettings = ref.read(alarmSettingsProvider);
+    updateFitaAlarmSource(
+      mapController!,
+      alarmSettings.configuredFitaWaypoints,
+      enabled: alarmSettings.fitaEnabled,
     );
 
     // �️ RESTAURACIÓ D'OPACITAT: `setupWaypointLayers` crea les capes amb
@@ -701,9 +713,36 @@ class _MapScreenState extends ConsumerState<MapScreen>
     return true;
   }
 
+  bool _fitaDisplayChanged(AlarmSettings? previous, AlarmSettings next) {
+    if (previous == null || previous.fitaEnabled != next.fitaEnabled) {
+      return true;
+    }
+    final prevPoints = previous.configuredFitaWaypoints;
+    final nextPoints = next.configuredFitaWaypoints;
+    if (prevPoints.length != nextPoints.length) return true;
+    for (var i = 0; i < prevPoints.length; i++) {
+      if (prevPoints[i].latitude != nextPoints[i].latitude ||
+          prevPoints[i].longitude != nextPoints[i].longitude ||
+          prevPoints[i].reached != nextPoints[i].reached) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final double systemBottomPadding = MediaQuery.of(context).padding.bottom;
+
+    ref.listen<AlarmSettings>(alarmSettingsProvider, (previous, next) {
+      if (!styleInitialized || mapController == null || !mounted) return;
+      if (!_fitaDisplayChanged(previous, next)) return;
+      updateFitaAlarmSource(
+        mapController!,
+        next.configuredFitaWaypoints,
+        enabled: next.fitaEnabled,
+      );
+    });
 
     ref.listen(offlineMapsProvider, (previous, next) {
       final regionId = next.mapFocusRegionId;

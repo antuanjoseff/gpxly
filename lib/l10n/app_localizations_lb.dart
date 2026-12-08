@@ -1019,7 +1019,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get alarmsFitaReached => 'Punkt erreecht';
 
   @override
-  String get selectFitaMapTitle => 'Punkte wielen';
+  String get selectFitaMapTitle => 'Punkten';
 
   @override
   String get selectFitaMapButton => 'Akzeptéieren';
@@ -1034,14 +1034,38 @@ class AppLocalizationsLb extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Nei';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Radius vum neie Punkt';
+  String get selectFitaMapNewPointRadius => 'Noperschaftsradius';
 
   @override
-  String get selectFitaMapAddPoint => 'Punkt derbäisetzen';
+  String get selectFitaMapDragHint => 'Ännerungsmodus: zéi de violette Punkt';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Punkt änneren';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Neie Punkt';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Zéi d\'Ikon op der Kaart fir se ze verréckelen oder passt de Radius un.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Derbäisetzen';
 
   @override
   String get selectFitaMapDeletePoint => 'Ausgewielte Punkt läschen';
 
   @override
   String get selectFitaMapDeleteAll => 'All läschen';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Wëllt Dir all Punkten läschen?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Wëllt Dir all Punkten zrécksetzen? Déi scho erreecht ginn erëm oppen.';
+
+  @override
+  String get alarmsFitaResetYes => 'ZRÉCKSETZEN';
+
+  @override
+  String get alarmsFitaResetKeep => 'BEHALEN';
 }

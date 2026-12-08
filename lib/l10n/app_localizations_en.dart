@@ -1019,7 +1019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmsFitaReached => 'Waypoint reached';
 
   @override
-  String get selectFitaMapTitle => 'Select points';
+  String get selectFitaMapTitle => 'Waypoints';
 
   @override
   String get selectFitaMapButton => 'Accept';
@@ -1034,14 +1034,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectFitaMapNewPoint => 'New';
 
   @override
-  String get selectFitaMapNewPointRadius => 'New point radius';
+  String get selectFitaMapNewPointRadius => 'Proximity radius';
 
   @override
-  String get selectFitaMapAddPoint => 'Add waypoint';
+  String get selectFitaMapDragHint => 'Edit mode: drag the purple point';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Editing waypoint';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'New waypoint';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Drag the icon on the map to move it or adjust the radius.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Add';
 
   @override
   String get selectFitaMapDeletePoint => 'Delete selected point';
 
   @override
   String get selectFitaMapDeleteAll => 'Delete all';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Do you want to delete all waypoints?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Do you want to reset all waypoints? Those already reached will become pending again.';
+
+  @override
+  String get alarmsFitaResetYes => 'RESET';
+
+  @override
+  String get alarmsFitaResetKeep => 'KEEP';
 }

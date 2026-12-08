@@ -425,7 +425,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
     state = state.copyWith(timeAlarmCount: state.timeAlarmCount + 1);
   }
 
-  void setFitaAlarm(bool enabled, double meters) {
+  void setFitaAlarm(bool enabled, double meters, {bool resetReached = true}) {
     final before = _anyEnabled(state);
     final wasActive = state.fitaEnabled;
     final waypoints = state.configuredFitaWaypoints;
@@ -435,7 +435,7 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
           latitude: waypoints[index].latitude,
           longitude: waypoints[index].longitude,
           meters: index == 0 ? meters : waypoints[index].meters,
-          reached: enabled ? false : waypoints[index].reached,
+          reached: enabled && resetReached ? false : waypoints[index].reached,
         ),
     ];
 
@@ -443,8 +443,8 @@ class AlarmSettingsNotifier extends Notifier<AlarmSettings> {
       fitaEnabled: enabled,
       fitaMeters: meters,
       fitaWaypoints: updatedWaypoints,
-      fitaAlarmCount: enabled ? 0 : state.fitaAlarmCount,
-      fitaReached: enabled ? false : state.fitaReached,
+      fitaAlarmCount: enabled && resetReached ? 0 : state.fitaAlarmCount,
+      fitaReached: enabled && resetReached ? false : state.fitaReached,
     );
     _saveToPrefs();
 

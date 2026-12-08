@@ -58,7 +58,7 @@ class PreviewSettings extends AlarmSettingsNotifier {
   }
 
   @override
-  void setFitaAlarm(bool enabled, double meters) {
+  void setFitaAlarm(bool enabled, double meters, {bool resetReached = true}) {
     state = state.copyWith(
       fitaEnabled: enabled,
       fitaMeters: meters,
@@ -203,7 +203,7 @@ void main() {
       ),
     );
     await tester.tap(
-      find.descendant(of: distanceCard, matching: find.byIcon(Icons.tune)),
+      find.descendant(of: distanceCard, matching: find.byIcon(Icons.settings)),
     );
     await tester.pumpAndSettle();
     expect(find.text('100 m'), findsOneWidget);
@@ -295,7 +295,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            alarmSettingsProvider.overrideWith(() => PreviewSettings(false)),
+            alarmSettingsProvider.overrideWith(() => PreviewSettings(false, fitaPoint: const LatLng(41.9, 2.8))),
             alarmEngineProvider.overrideWith(
               (ref) => AlarmEngine(ref, sounds: sounds),
             ),
@@ -369,7 +369,7 @@ void main() {
       await tester.pump();
       expect(sounds.played, ['distance']);
       expect(enabled(), everyElement(isFalse));
-      await tester.tap(find.byIcon(Icons.tune).first);
+      await tester.tap(find.byIcon(Icons.settings).first);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(enabled(), everyElement(isFalse));
@@ -857,7 +857,7 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(AlarmSettingsTab)),
       );
-      await tester.tap(find.byIcon(Icons.tune).first);
+      await tester.tap(find.byIcon(Icons.settings).first);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add));
       await tester.pump();
@@ -866,7 +866,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(alarmSettingsProvider).distanceMeters, 100);
 
-      await tester.tap(find.byIcon(Icons.tune).first);
+      await tester.tap(find.byIcon(Icons.settings).first);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add));
       await tester.pump();
@@ -907,7 +907,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.tune).at(2));
+    await tester.tap(find.byIcon(Icons.settings).at(2));
     await tester.pumpAndSettle();
     final slider = find.descendant(
       of: find.byType(AlertDialog),
@@ -1107,7 +1107,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       if (enabled) {
-        await tester.tap(find.byIcon(Icons.tune).first);
+        await tester.tap(find.byIcon(Icons.settings).first);
         await tester.pumpAndSettle();
         final minus = find.ancestor(
           of: find.byIcon(Icons.remove).first,

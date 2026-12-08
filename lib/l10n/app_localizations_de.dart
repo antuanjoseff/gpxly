@@ -1019,7 +1019,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alarmsFitaReached => 'Wegpunkt erreicht';
 
   @override
-  String get selectFitaMapTitle => 'Punkte auswählen';
+  String get selectFitaMapTitle => 'Wegpunkte';
 
   @override
   String get selectFitaMapButton => 'Akzeptieren';
@@ -1034,14 +1034,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Neu';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Radius des neuen Punkts';
+  String get selectFitaMapNewPointRadius => 'Näherungsradius';
 
   @override
-  String get selectFitaMapAddPoint => 'Wegpunkt hinzufügen';
+  String get selectFitaMapDragHint => 'Bearbeitungsmodus: Violetten Punkt ziehen';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Punkt bearbeiten';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Neuer Punkt';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Ziehe das Symbol auf der Karte, um es zu verschieben, oder passe den Radius an.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Hinzufügen';
 
   @override
   String get selectFitaMapDeletePoint => 'Ausgewählten Punkt löschen';
 
   @override
   String get selectFitaMapDeleteAll => 'Alle löschen';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Alle Wegpunkte löschen?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Alle Wegpunkte zurücksetzen? Bereits erreichte werden wieder offen.';
+
+  @override
+  String get alarmsFitaResetYes => 'ZURÜCKSETZEN';
+
+  @override
+  String get alarmsFitaResetKeep => 'BEHALTEN';
 }

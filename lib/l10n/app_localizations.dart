@@ -2107,7 +2107,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectFitaMapTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select points'**
+  /// **'Waypoints'**
   String get selectFitaMapTitle;
 
   /// No description provided for @selectFitaMapButton.
@@ -2137,13 +2137,37 @@ abstract class AppLocalizations {
   /// No description provided for @selectFitaMapNewPointRadius.
   ///
   /// In en, this message translates to:
-  /// **'New point radius'**
+  /// **'Proximity radius'**
   String get selectFitaMapNewPointRadius;
+
+  /// No description provided for @selectFitaMapDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit mode: drag the purple point'**
+  String get selectFitaMapDragHint;
+
+  /// No description provided for @selectFitaMapEditingWaypoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing waypoint'**
+  String get selectFitaMapEditingWaypoint;
+
+  /// No description provided for @selectFitaMapNewWaypoint.
+  ///
+  /// In en, this message translates to:
+  /// **'New waypoint'**
+  String get selectFitaMapNewWaypoint;
+
+  /// No description provided for @selectFitaMapEditingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the icon on the map to move it or adjust the radius.'**
+  String get selectFitaMapEditingHelp;
 
   /// No description provided for @selectFitaMapAddPoint.
   ///
   /// In en, this message translates to:
-  /// **'Add waypoint'**
+  /// **'Add'**
   String get selectFitaMapAddPoint;
 
   /// No description provided for @selectFitaMapDeletePoint.
@@ -2157,6 +2181,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete all'**
   String get selectFitaMapDeleteAll;
+
+  /// No description provided for @selectFitaMapDeleteAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to delete all waypoints?'**
+  String get selectFitaMapDeleteAllConfirm;
+
+  /// No description provided for @alarmsFitaResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to reset all waypoints? Those already reached will become pending again.'**
+  String get alarmsFitaResetConfirm;
+
+  /// No description provided for @alarmsFitaResetYes.
+  ///
+  /// In en, this message translates to:
+  /// **'RESET'**
+  String get alarmsFitaResetYes;
+
+  /// No description provided for @alarmsFitaResetKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'KEEP'**
+  String get alarmsFitaResetKeep;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

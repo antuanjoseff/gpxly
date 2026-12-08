@@ -1019,7 +1019,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
-  String get selectFitaMapTitle => 'Selecteer punten';
+  String get selectFitaMapTitle => 'Waypoints';
 
   @override
   String get selectFitaMapButton => 'Accepteren';
@@ -1034,16 +1034,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Nieuw';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Straal van nieuw punt';
+  String get selectFitaMapNewPointRadius => 'Nabijheidsstraal';
 
   @override
-  String get selectFitaMapAddPoint => 'Waypoint toevoegen';
+  String get selectFitaMapDragHint => 'Bewerkmodus: sleep het paarse punt';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Punt bewerken';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Nieuw punt';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Sleep het pictogram op de kaart om het te verplaatsen of pas de straal aan.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Toevoegen';
 
   @override
   String get selectFitaMapDeletePoint => 'Geselecteerd punt verwijderen';
 
   @override
   String get selectFitaMapDeleteAll => 'Alles verwijderen';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Wil je alle waypoints verwijderen?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Wil je alle waypoints resetten? Reeds bereikte worden weer openstaand.';
+
+  @override
+  String get alarmsFitaResetYes => 'RESETTEN';
+
+  @override
+  String get alarmsFitaResetKeep => 'BEHOUDEN';
 }
 
 /// The translations for Dutch Flemish, as used in Belgium (`nl_BE`).
@@ -2061,7 +2085,7 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get alarmsFitaReached => 'Waypoint bereikt';
 
   @override
-  String get selectFitaMapTitle => 'Selecteer punten';
+  String get selectFitaMapTitle => 'Waypoints';
 
   @override
   String get selectFitaMapButton => 'Accepteren';
@@ -2076,14 +2100,38 @@ class AppLocalizationsNlBe extends AppLocalizationsNl {
   String get selectFitaMapNewPoint => 'Nieuw';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Straal van nieuw punt';
+  String get selectFitaMapNewPointRadius => 'Nabijheidsstraal';
 
   @override
-  String get selectFitaMapAddPoint => 'Waypoint toevoegen';
+  String get selectFitaMapDragHint => 'Bewerkmodus: sleep het paarse punt';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Punt bewerken';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Nieuw punt';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Sleep het pictogram op de kaart om het te verplaatsen of pas de straal aan.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Toevoegen';
 
   @override
   String get selectFitaMapDeletePoint => 'Geselecteerd punt verwijderen';
 
   @override
   String get selectFitaMapDeleteAll => 'Alles verwijderen';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Wil je alle waypoints verwijderen?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Wil je alle waypoints resetten? Reeds bereikte worden weer openstaand.';
+
+  @override
+  String get alarmsFitaResetYes => 'RESETTEN';
+
+  @override
+  String get alarmsFitaResetKeep => 'BEHOUDEN';
 }

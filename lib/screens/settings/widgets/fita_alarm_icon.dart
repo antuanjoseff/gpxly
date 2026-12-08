@@ -5,11 +5,17 @@ class FitaAlarmIcon extends StatelessWidget {
   const FitaAlarmIcon({
     super.key,
     required this.isActive,
-    required this.onPlaySound,
+    this.onPlaySound,
+    this.showSoundBadge = true,
+    this.backgroundColor,
+    this.foregroundColor = Colors.black87,
   });
 
   final bool isActive;
-  final VoidCallback onPlaySound;
+  final VoidCallback? onPlaySound;
+  final bool showSoundBadge;
+  final Color? backgroundColor;
+  final Color foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,13 +34,15 @@ class FitaAlarmIcon extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isActive ? Colors.white : const Color(0xFFF2F2F7),
+                color:
+                    backgroundColor ??
+                    (isActive ? Colors.white : const Color(0xFFF2F2F7)),
                 border: isActive
                     ? Border.all(color: AppColors.primary.withAlpha(100))
                     : null,
               ),
-              child: const CustomPaint(
-                painter: _ProximityWavesPainter(),
+              child: CustomPaint(
+                painter: _ProximityWavesPainter(foregroundColor),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -43,31 +51,32 @@ class FitaAlarmIcon extends StatelessWidget {
                       child: Icon(
                         Icons.location_on,
                         size: 22,
-                        color: Colors.black87,
+                        color: foregroundColor,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: const Icon(
-                  Icons.volume_up,
-                  size: 11,
-                  color: Colors.white,
+            if (showSoundBadge)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primary,
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  child: const Icon(
+                    Icons.volume_up,
+                    size: 11,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -76,12 +85,14 @@ class FitaAlarmIcon extends StatelessWidget {
 }
 
 class _ProximityWavesPainter extends CustomPainter {
-  const _ProximityWavesPainter();
+  const _ProximityWavesPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.black87
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
@@ -109,5 +120,6 @@ class _ProximityWavesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ProximityWavesPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ProximityWavesPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

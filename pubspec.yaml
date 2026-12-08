@@ -1,6 +1,6 @@
 name: strack_rec
 description: App Flutter para grabar y exportar tracks GPX
-version: 0.1.0+38
+version: 0.1.0+39
 environment:
   sdk: ^3.9.2
 
@@ -114,6 +114,11 @@ flutter:
     - assets/sound/alarm_waypoint.mp3
     - assets/sound/alarm_waypoint_reached.mp3
     - assets/icon/waypoint.png
+    - assets/icon/waypoint_selection_blue.png
+    - assets/icon/waypoint_selection_red.png
+    - assets/icon/waypoint_selection_gray.png
+    - assets/icon/waypoint_selection_magenta.png
+    - assets/icon/waypoint_selection_green.png
     - assets/icon/waypoint_imported.png
     - assets/icon/strack_rec_mini_icon.png
 

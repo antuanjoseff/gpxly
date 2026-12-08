@@ -1019,7 +1019,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get alarmsFitaReached => 'Fita assolida';
 
   @override
-  String get selectFitaMapTitle => 'Selecciona els punts';
+  String get selectFitaMapTitle => 'Fites';
 
   @override
   String get selectFitaMapButton => 'Acceptar';
@@ -1034,14 +1034,38 @@ class AppLocalizationsCa extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Nou';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Metres del nou punt';
+  String get selectFitaMapNewPointRadius => 'Radi de proximitat';
 
   @override
-  String get selectFitaMapAddPoint => 'Afegir fita';
+  String get selectFitaMapDragHint => 'Mode edició: arrossega el punt morat';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Editant fita';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Nova fita';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Arrossega la icona al mapa per moure-la o ajusta el radi.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Afegir';
 
   @override
   String get selectFitaMapDeletePoint => 'Eliminar punt seleccionat';
 
   @override
   String get selectFitaMapDeleteAll => 'Esborrar tot';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Vols eliminar totes les fites?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Vols reiniciar totes les fites? Les ja assolides tornaran a estar pendents.';
+
+  @override
+  String get alarmsFitaResetYes => 'REINICIA';
+
+  @override
+  String get alarmsFitaResetKeep => 'MANTÉN';
 }

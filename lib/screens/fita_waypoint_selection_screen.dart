@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strack_rec/l10n/app_localizations.dart';
 import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
 import 'package:strack_rec/notifiers/location_notifier.dart';
+import 'package:strack_rec/notifiers/map_bearing_provider.dart';
 import 'package:strack_rec/notifiers/offline_maps_notifier.dart';
 import 'package:strack_rec/services/offline_maps_service.dart';
+import 'package:strack_rec/screens/settings/widgets/fita_alarm_icon.dart';
 import 'package:strack_rec/services/permissions_service.dart';
 import 'package:strack_rec/theme/app_colors.dart';
+import 'package:strack_rec/widgets/compass_widget.dart';
 
 class FitaWaypointSelectionScreen extends ConsumerStatefulWidget {
   final bool isOfflineMode;
@@ -38,7 +42,11 @@ class _FitaWaypointSelectionScreenState
     extends ConsumerState<FitaWaypointSelectionScreen> {
   static const _earthRadiusMeters = 6371008.8;
   static const _circleSegments = 64;
+  static const _dragHandleWidth = 64.0;
+  static const _dragHandleHeight = 72.0;
+  static const _editingColor = Color(0xFF9420A8);
   static const _zoomKey = 'fita_map_zoom';
+  static const _metersKey = 'fita_radius_meters';
   static Future<void>? _pendingZoomSave;
 
   MapLibreMapController? mapController;
@@ -46,7 +54,7 @@ class _FitaWaypointSelectionScreenState
   String? _styleString;
   String? _pendingOfflineStyle;
   LatLng _initialTarget = const LatLng(41.9794, 2.8214);
-  LatLng? _center;
+  LatLng? _draftPoint;
   bool _locationEnabled = false;
   bool _centeredOnLocation = false;
   bool _styleReady = false;
@@ -55,7 +63,14 @@ class _FitaWaypointSelectionScreenState
   late List<FitaWaypoint> _waypoints;
   int? _selectedIndex;
   bool _adding = false;
-  bool _centeringSelection = false;
+  bool _hasMoved = false;
+
+  bool get _editing => _adding || _selectedIndex != null;
+  double _lastMeters = 10;
+  Offset? _markerScreen;
+  Offset? _dragTarget;
+  bool _dragging = false;
+  bool _dragBusy = false;
 
   @override
   void initState() {
@@ -106,6 +121,11 @@ class _FitaWaypointSelectionScreenState
       final preferences = await SharedPreferences.getInstance();
       _preferences = preferences;
       _initialZoom = preferences.getDouble(_zoomKey) ?? _initialZoom;
+      final savedMeters = preferences.getDouble(_metersKey);
+      if (savedMeters != null) {
+        _lastMeters = savedMeters.clamp(10, 500).toDouble();
+        _meters = _lastMeters;
+      }
     } on Exception catch (error) {
       debugPrint('Error loading fita map zoom: $error');
     }
@@ -176,21 +196,34 @@ class _FitaWaypointSelectionScreenState
             ),
           ),
           actions: [
+            CompassScalePanel(
+              showScale: false,
+              onTapCompass: () =>
+                  mapController?.animateCamera(CameraUpdate.bearingTo(0)),
+            ),
             if (_waypoints.isNotEmpty)
-              showDeleteAllLabel
-                  ? TextButton.icon(
-                      onPressed: _confirmDeleteAll,
-                      icon: const Icon(Icons.delete, color: Colors.white),
-                      label: Text(
-                        t.selectFitaMapDeleteAll,
-                        style: const TextStyle(color: Colors.white),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: showDeleteAllLabel
+                    ? FilledButton.icon(
+                        onPressed: _confirmDeleteAll,
+                        icon: const Icon(Icons.delete),
+                        label: Text(t.selectFitaMapDeleteAll),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.red.shade700,
+                        ),
+                      )
+                    : IconButton.filled(
+                        onPressed: _confirmDeleteAll,
+                        tooltip: t.selectFitaMapDeleteAll,
+                        icon: const Icon(Icons.delete),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.red.shade700,
+                        ),
                       ),
-                    )
-                  : IconButton(
-                      onPressed: _confirmDeleteAll,
-                      tooltip: t.selectFitaMapDeleteAll,
-                      icon: const Icon(Icons.delete, color: Colors.white),
-                    ),
+              ),
           ],
         ),
         body: Stack(
@@ -208,11 +241,19 @@ class _FitaWaypointSelectionScreenState
                     (point, latLng, id, layerId, annotation) =>
                         _onMapTap(point, latLng),
                   );
+                  ref
+                      .read(mapBearingProvider.notifier)
+                      .update(c.cameraPosition?.bearing ?? 0);
                   setState(() => mapController = c);
                 },
                 onStyleLoadedCallback: _onStyleLoadedCallback,
                 onCameraIdle: _onCameraIdle,
-                onCameraMove: (_) => _deselectIfCentered(),
+                onCameraMove: (position) {
+                  ref
+                      .read(mapBearingProvider.notifier)
+                      .update(position.bearing);
+                  _refreshMarkerScreen();
+                },
                 onMapClick: (screenPoint, point) =>
                     _onMapTap(screenPoint, point),
                 initialCameraPosition: CameraPosition(
@@ -224,6 +265,22 @@ class _FitaWaypointSelectionScreenState
                 tiltGesturesEnabled: false,
                 myLocationEnabled: _locationEnabled,
                 onUserLocationUpdated: _onUserLocationUpdated,
+              ),
+            if (_editing && _markerScreen != null) ..._circleDragHandle(),
+            if (_editing && _markerScreen != null)
+              Positioned(
+                left: _markerScreen!.dx - _dragHandleWidth / 2,
+                top: _markerScreen!.dy - _dragHandleHeight,
+                width: _dragHandleWidth,
+                height: _dragHandleHeight + 8,
+                child: GestureDetector(
+                  key: const ValueKey('fita_drag_handle'),
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: _onDragStart,
+                  onPanUpdate: _onDragUpdate,
+                  onPanEnd: (_) => _onDragEnd(),
+                  onPanCancel: _onDragEnd,
+                ),
               ),
             Positioned(
               top: 12,
@@ -239,6 +296,9 @@ class _FitaWaypointSelectionScreenState
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
+                      border: _editing
+                          ? Border.all(color: _editingColor.withAlpha(100))
+                          : null,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withAlpha(30),
@@ -248,13 +308,15 @@ class _FitaWaypointSelectionScreenState
                       ],
                     ),
                     child: Text(
-                      '${_waypoints.length} ${t.selectFitaMapAddedPoints} · '
-                      '${t.selectFitaMapNewPoint}: ${_formatCoordinates()}',
+                      _editing && !_hasMoved
+                          ? t.selectFitaMapDragHint
+                          : '${_waypoints.length} ${t.selectFitaMapAddedPoints} · '
+                                '${t.selectFitaMapNewPoint}: ${_formatCoordinates()}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                        color: _editing ? _editingColor : Colors.black87,
                       ),
                     ),
                   ),
@@ -270,7 +332,7 @@ class _FitaWaypointSelectionScreenState
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                  decoration: _selectedIndex == null && !_adding
+                  decoration: !_editing
                       ? null
                       : BoxDecoration(
                           color: Colors.white,
@@ -286,34 +348,81 @@ class _FitaWaypointSelectionScreenState
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (_selectedIndex != null)
-                        SizedBox(
-                          width: double.infinity,
-                          child: TextButton.icon(
-                            onPressed: _confirmDeleteSelected,
-                            icon: const Icon(Icons.delete_outline),
-                            label: Text(t.selectFitaMapDeletePoint),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.red.shade700,
+                      if (!_editing)
+                        ElevatedButton(
+                          onPressed: _startAdding,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 4,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 2,
                             ),
                           ),
-                        )
-                      else if (!_adding)
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: _startAdding,
-                            icon: const Icon(Icons.add),
-                            label: Text(t.selectFitaMapAddPoint),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 4,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                t.selectFitaMapAddPoint,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const FitaAlarmIcon(
+                                isActive: true,
+                                showSoundBadge: false,
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                              ),
+                            ],
                           ),
                         )
                       else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.only(top: 3, right: 8),
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: _editingColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: _editingColor.withAlpha(70),
+                                  width: 3,
+                                  strokeAlign: BorderSide.strokeAlignOutside,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _adding
+                                        ? t.selectFitaMapNewWaypoint
+                                        : t.selectFitaMapEditingWaypoint,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    t.selectFitaMapEditingHelp,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
                         Row(
                           children: [
                             Expanded(
@@ -336,7 +445,7 @@ class _FitaWaypointSelectionScreenState
                                     )
                                   : null,
                               icon: const Icon(Icons.remove),
-                              color: AppColors.primary,
+                              color: _editingColor,
                             ),
                             Expanded(
                               child: Slider(
@@ -344,7 +453,7 @@ class _FitaWaypointSelectionScreenState
                                 min: 10,
                                 max: 500,
                                 divisions: 49,
-                                activeColor: AppColors.primary,
+                                activeColor: _editingColor,
                                 onChanged: _setMeters,
                               ),
                             ),
@@ -355,27 +464,21 @@ class _FitaWaypointSelectionScreenState
                                     )
                                   : null,
                               icon: const Icon(Icons.add),
-                              color: AppColors.primary,
+                              color: _editingColor,
                             ),
                           ],
                         ),
                         Row(
                           children: [
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: _cancelAdding,
-                                icon: const Icon(Icons.close),
-                                label: Text(t.selectFitaMapCancel),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.grey.shade600,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                ),
+                            if (_selectedIndex != null) ...[
+                              IconButton(
+                                onPressed: _confirmDeleteSelected,
+                                tooltip: t.selectFitaMapDeletePoint,
+                                icon: const Icon(Icons.delete_outline),
+                                color: Colors.red.shade700,
                               ),
-                            ),
-                            const SizedBox(width: 12),
+                              const SizedBox(width: 4),
+                            ],
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: mapController == null
@@ -388,7 +491,7 @@ class _FitaWaypointSelectionScreenState
                                   ).saveButtonLabel,
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
+                                  backgroundColor: _editingColor,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 8,
@@ -421,14 +524,17 @@ class _FitaWaypointSelectionScreenState
       return;
     }
     try {
-      final image = await rootBundle.load('assets/icon/waypoint.png');
-      if (!mounted) return;
-      await controller.addImage(
-        'fita_alarm_icon',
-        image.buffer.asUint8List(image.offsetInBytes, image.lengthInBytes),
-        true,
-      );
-      if (!mounted) return;
+      for (final name in const ['blue', 'magenta', 'green']) {
+        final image = await rootBundle.load(
+          'assets/icon/waypoint_selection_$name.png',
+        );
+        if (!mounted) return;
+        await controller.addImage(
+          'fita_alarm_icon_$name',
+          image.buffer.asUint8List(image.offsetInBytes, image.lengthInBytes),
+        );
+        if (!mounted) return;
+      }
       await controller.addSource(
         'fita_alarm',
         const GeojsonSourceProperties(
@@ -474,37 +580,45 @@ class _FitaWaypointSelectionScreenState
       await controller.addFillLayer(
         'fita_alarm_radius',
         'fita_alarm_radius_fill',
-        const FillLayerProperties(fillColor: '#1565C0', fillOpacity: 0.16),
+        const FillLayerProperties(fillColor: '#1E5BD8', fillOpacity: 0.2),
       );
       if (!mounted) return;
       await controller.addLineLayer(
         'fita_alarm_radius',
         'fita_alarm_radius_outline',
-        const LineLayerProperties(lineColor: '#1565C0', lineWidth: 2),
+        const LineLayerProperties(
+          lineColor: '#1E5BD8',
+          lineWidth: 1,
+          lineOpacity: 0.6,
+        ),
       );
       if (!mounted) return;
       await controller.addFillLayer(
         'fita_alarm_selected_radius',
         'fita_alarm_selected_radius_fill',
-        const FillLayerProperties(fillColor: '#FB8C00', fillOpacity: 0.28),
+        const FillLayerProperties(fillColor: '#C51ED0', fillOpacity: 0.25),
       );
       if (!mounted) return;
       await controller.addLineLayer(
         'fita_alarm_selected_radius',
         'fita_alarm_selected_radius_outline',
-        const LineLayerProperties(lineColor: '#EF6C00', lineWidth: 3),
+        const LineLayerProperties(
+          lineColor: '#C51ED0',
+          lineWidth: 2,
+          lineOpacity: 0.8,
+          lineDasharray: [2.0, 2.0],
+        ),
       );
       if (!mounted) return;
       await controller.addLayer(
         'fita_alarm',
         'fita_alarm_marker',
         const SymbolLayerProperties(
-          iconImage: 'fita_alarm_icon',
+          iconImage: 'fita_alarm_icon_blue',
           iconSize: 0.3,
           iconAnchor: 'bottom',
           iconAllowOverlap: true,
           iconIgnorePlacement: true,
-          iconColor: '#F00032',
         ),
       );
       if (!mounted) return;
@@ -512,12 +626,11 @@ class _FitaWaypointSelectionScreenState
         'fita_alarm_reached',
         'fita_alarm_reached_marker',
         const SymbolLayerProperties(
-          iconImage: 'fita_alarm_icon',
+          iconImage: 'fita_alarm_icon_green',
           iconSize: 0.3,
           iconAnchor: 'bottom',
           iconAllowOverlap: true,
           iconIgnorePlacement: true,
-          iconColor: '#43A047',
         ),
       );
       if (!mounted) return;
@@ -525,12 +638,11 @@ class _FitaWaypointSelectionScreenState
         'fita_alarm_preview',
         'fita_alarm_preview_marker',
         const SymbolLayerProperties(
-          iconImage: 'fita_alarm_icon',
+          iconImage: 'fita_alarm_icon_magenta',
           iconSize: 0.4,
           iconAnchor: 'bottom',
           iconAllowOverlap: true,
           iconIgnorePlacement: true,
-          iconColor: '#FB8C00',
         ),
       );
       if (!mounted) return;
@@ -538,12 +650,11 @@ class _FitaWaypointSelectionScreenState
         'fita_alarm_selected',
         'fita_alarm_selected_marker',
         const SymbolLayerProperties(
-          iconImage: 'fita_alarm_icon',
+          iconImage: 'fita_alarm_icon_magenta',
           iconSize: 0.4,
           iconAnchor: 'bottom',
           iconAllowOverlap: true,
           iconIgnorePlacement: true,
-          iconColor: '#FB8C00',
         ),
       );
       if (!mounted) return;
@@ -556,9 +667,9 @@ class _FitaWaypointSelectionScreenState
 
   Future<void> _updateFitaMapFeatures() async {
     final controller = mapController;
-    if (controller == null || !_styleReady) return;
-    final radiusCenter =
-        _center ?? controller.cameraPosition?.target ?? _initialTarget;
+    if (controller == null) return;
+    _refreshMarkerScreen();
+    if (!_styleReady) return;
     try {
       await controller.setGeoJsonSource('fita_alarm', {
         'type': 'FeatureCollection',
@@ -570,37 +681,35 @@ class _FitaWaypointSelectionScreenState
       });
       await controller.setGeoJsonSource(
         'fita_alarm_radius',
-        _buildAllRadiusFeatures(radiusCenter),
+        _buildAllRadiusFeatures(),
       );
-      final selected = _selectedWaypoint;
-      await controller.setGeoJsonSource('fita_alarm_preview', {
-        'type': 'FeatureCollection',
-        'features': [
-          if (_adding && selected == null)
-            {
+      final draft = _selectedWaypoint == null && !_adding ? null : _draftPoint;
+      final draftFeature = draft == null
+          ? null
+          : {
               'type': 'Feature',
-              'properties': <String, dynamic>{},
+              'properties': <String, dynamic>{'index': _selectedIndex ?? -1},
               'geometry': {
                 'type': 'Point',
-                'coordinates': [radiusCenter.longitude, radiusCenter.latitude],
+                'coordinates': [draft.longitude, draft.latitude],
               },
-            },
-        ],
+            };
+      await controller.setGeoJsonSource('fita_alarm_preview', {
+        'type': 'FeatureCollection',
+        'features': [if (_adding && draftFeature != null) draftFeature],
       });
       await controller.setGeoJsonSource('fita_alarm_selected', {
         'type': 'FeatureCollection',
         'features': [
-          if (selected != null) _pointFeature(selected, _selectedIndex!),
+          if (!_adding && _selectedIndex != null && draftFeature != null)
+            draftFeature,
         ],
       });
       await controller.setGeoJsonSource(
         'fita_alarm_selected_radius',
-        selected == null
+        draft == null
             ? {'type': 'FeatureCollection', 'features': []}
-            : _buildRadiusFeatureCollection(
-                LatLng(selected.latitude, selected.longitude),
-                selected.meters,
-              ),
+            : _buildRadiusFeatureCollection(draft, _meters),
       );
     } on PlatformException catch (error) {
       debugPrint('Error updating fita alarm map features: $error');
@@ -630,7 +739,7 @@ class _FitaWaypointSelectionScreenState
     ];
   }
 
-  Map<String, dynamic> _buildAllRadiusFeatures(LatLng previewCenter) {
+  Map<String, dynamic> _buildAllRadiusFeatures() {
     final features = <Map<String, dynamic>>[
       for (var index = 0; index < _waypoints.length; index++)
         if (index != _selectedIndex)
@@ -643,16 +752,16 @@ class _FitaWaypointSelectionScreenState
                   )['features']
                   as List<dynamic>)
               .cast<Map<String, dynamic>>(),
-      if (_adding && _selectedIndex == null)
-        ...(_buildRadiusFeatureCollection(previewCenter, _meters)['features']
-                as List<dynamic>)
-            .cast<Map<String, dynamic>>(),
     ];
     return {'type': 'FeatureCollection', 'features': features};
   }
 
   void _setMeters(double meters) {
-    setState(() => _meters = meters);
+    setState(() {
+      _meters = meters;
+      _lastMeters = meters;
+    });
+    _preferences?.setDouble(_metersKey, meters);
     _updateFitaMapFeatures();
   }
 
@@ -664,9 +773,9 @@ class _FitaWaypointSelectionScreenState
     final markerIndex = await _markerIndexAt(screenPoint);
     if (!mounted) return;
     if (markerIndex != null) {
-      _selectWaypoint(markerIndex);
-    } else {
-      _deselectIfCentered();
+      if (markerIndex != _selectedIndex) _selectWaypoint(markerIndex);
+    } else if (_editing) {
+      _cancelEditing();
     }
   }
 
@@ -700,6 +809,7 @@ class _FitaWaypointSelectionScreenState
     var closestIndex = -1;
     var closestDistance = double.infinity;
     for (var index = 0; index < _waypoints.length; index++) {
+      if (index == _selectedIndex) continue;
       final waypoint = _waypoints[index];
       final distance = _distanceBetween(
         location,
@@ -717,15 +827,15 @@ class _FitaWaypointSelectionScreenState
 
   void _selectWaypoint(int closestIndex) {
     if (closestIndex == _selectedIndex) return;
+    final selected = _waypoints[closestIndex];
+    final target = LatLng(selected.latitude, selected.longitude);
     setState(() {
       _selectedIndex = closestIndex;
       _adding = false;
+      _hasMoved = false;
+      _draftPoint = target;
+      _meters = selected.meters;
     });
-    final selected = _waypoints[closestIndex];
-    final target = LatLng(selected.latitude, selected.longitude);
-    final current = mapController?.cameraPosition?.target;
-    _centeringSelection =
-        current == null || _distanceBetween(current, target) > 1;
     mapController?.animateCamera(CameraUpdate.newLatLng(target));
     _updateFitaMapFeatures();
   }
@@ -743,16 +853,136 @@ class _FitaWaypointSelectionScreenState
     return 2 * _earthRadiusMeters * math.asin(math.sqrt(h));
   }
 
+  double get _pixelScale => defaultTargetPlatform == TargetPlatform.android
+      ? MediaQuery.devicePixelRatioOf(context)
+      : 1.0;
+
+  // Posició en pantalla (px lògics) de la fita editada, per situar-hi l'àrea
+  // d'arrossegament que va per sobre del mapa.
+  Future<void> _refreshMarkerScreen() async {
+    if (_dragging) return;
+    final controller = mapController;
+    final draft = _draftPoint;
+    if (controller == null || !_editing || draft == null) {
+      if (_markerScreen != null && mounted) {
+        setState(() => _markerScreen = null);
+      }
+      return;
+    }
+    try {
+      final point = await controller.toScreenLocation(draft);
+      if (!mounted || _dragging) return;
+      final scale = _pixelScale;
+      setState(
+        () => _markerScreen = Offset(
+          point.x.toDouble() / scale,
+          point.y.toDouble() / scale,
+        ),
+      );
+    } catch (error) {
+      debugPrint('Error projecting fita marker: $error');
+    }
+  }
+
+  // Àrea circular sobre el cercle de proximitat perquè també serveixi per
+  // arrossegar la fita; un toc simple cancel·la l'edició com al mapa.
+  List<Widget> _circleDragHandle() {
+    final center = _markerScreen;
+    final draft = _draftPoint;
+    final zoom = mapController?.cameraPosition?.zoom;
+    if (center == null || draft == null || zoom == null) return const [];
+    final metersPerPixel =
+        78271.517 *
+        math.cos(draft.latitude * math.pi / 180) /
+        math.pow(2, zoom);
+    if (metersPerPixel <= 0) return const [];
+    final radius = (_meters / metersPerPixel).clamp(0.0, 4000.0);
+    if (radius < 8) return const [];
+    return [
+      Positioned(
+        left: center.dx - radius,
+        top: center.dy - radius,
+        width: radius * 2,
+        height: radius * 2,
+        child: ClipOval(
+          child: GestureDetector(
+            key: const ValueKey('fita_circle_drag_handle'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _cancelEditing,
+            onPanStart: _onDragStart,
+            onPanUpdate: _onDragUpdate,
+            onPanEnd: (_) => _onDragEnd(),
+            onPanCancel: _onDragEnd,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    _dragging = true;
+    _dragTarget = _markerScreen;
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final target = _dragTarget;
+    if (target == null) return;
+    final next = target + details.delta;
+    _dragTarget = next;
+    setState(() {
+      _markerScreen = next;
+      _hasMoved = true;
+    });
+    _applyDrag();
+  }
+
+  Future<void> _applyDrag() async {
+    if (_dragBusy) return;
+    _dragBusy = true;
+    try {
+      while (true) {
+        final target = _dragTarget;
+        final controller = mapController;
+        if (target == null || controller == null) break;
+        final scale = _pixelScale;
+        final location = await controller.toLatLng(
+          math.Point(target.dx * scale, target.dy * scale),
+        );
+        if (!mounted) return;
+        setState(() => _draftPoint = location);
+        await _updateFitaMapFeatures();
+        if (_dragTarget == target) break;
+      }
+    } catch (error) {
+      debugPrint('Error dragging fita marker: $error');
+    } finally {
+      _dragBusy = false;
+      if (!_dragging && mounted) _refreshMarkerScreen();
+    }
+  }
+
+  void _onDragEnd() {
+    _dragging = false;
+    if (!_dragBusy) _refreshMarkerScreen();
+  }
+
   void _startAdding() {
     setState(() {
       _adding = true;
-      _meters = 10;
+      _selectedIndex = null;
+      _hasMoved = false;
+      _meters = _lastMeters;
+      _draftPoint = mapController?.cameraPosition?.target ?? _initialTarget;
     });
     _updateFitaMapFeatures();
   }
 
-  void _cancelAdding() {
-    setState(() => _adding = false);
+  void _cancelEditing() {
+    setState(() {
+      _adding = false;
+      _selectedIndex = null;
+      _draftPoint = null;
+    });
     _updateFitaMapFeatures();
   }
 
@@ -790,7 +1020,7 @@ class _FitaWaypointSelectionScreenState
 
   Future<void> _confirmDeleteAll() async {
     final t = AppLocalizations.of(context)!;
-    if (await _confirm(t.selectFitaMapDeleteAll)) _deleteAllWaypoints();
+    if (await _confirm(t.selectFitaMapDeleteAllConfirm)) _deleteAllWaypoints();
   }
 
   void _deleteSelectedWaypoint() {
@@ -799,6 +1029,7 @@ class _FitaWaypointSelectionScreenState
     setState(() {
       _waypoints.removeAt(index);
       _selectedIndex = null;
+      _draftPoint = null;
     });
     _updateFitaMapFeatures();
   }
@@ -807,6 +1038,8 @@ class _FitaWaypointSelectionScreenState
     setState(() {
       _waypoints.clear();
       _selectedIndex = null;
+      _adding = false;
+      _draftPoint = null;
     });
     _updateFitaMapFeatures();
   }
@@ -872,18 +1105,9 @@ class _FitaWaypointSelectionScreenState
     }
   }
 
-  void _deselectIfCentered() {
-    if (_selectedIndex == null || _centeringSelection) return;
-    setState(() => _selectedIndex = null);
-    _updateFitaMapFeatures();
-  }
-
   void _onCameraIdle() {
-    _centeringSelection = false;
     final position = mapController?.cameraPosition;
     if (position != null && mounted) {
-      setState(() => _center = position.target);
-      _updateFitaMapFeatures();
       _saveZoom(position.zoom);
     }
   }
@@ -908,23 +1132,40 @@ class _FitaWaypointSelectionScreenState
   }
 
   String _formatCoordinates() {
-    final target = _center ?? mapController?.cameraPosition?.target;
+    final target = _editing ? _draftPoint : null;
     if (target == null) return '--';
     return '${target.latitude.toStringAsFixed(4)}, ${target.longitude.toStringAsFixed(4)}';
   }
 
   void _saveWaypoints() {
-    final center = _center ?? mapController?.cameraPosition?.target;
-    if (center == null) return;
+    final point = _draftPoint;
+    if (point == null) return;
+    final index = _selectedIndex;
     setState(() {
-      _waypoints.add(
-        FitaWaypoint(
-          latitude: center.latitude,
-          longitude: center.longitude,
+      if (index != null && index < _waypoints.length) {
+        final previous = _waypoints[index];
+        final unchanged =
+            previous.meters == _meters &&
+            previous.latitude == point.latitude &&
+            previous.longitude == point.longitude;
+        _waypoints[index] = FitaWaypoint(
+          latitude: point.latitude,
+          longitude: point.longitude,
           meters: _meters,
-        ),
-      );
+          reached: unchanged && previous.reached,
+        );
+      } else {
+        _waypoints.add(
+          FitaWaypoint(
+            latitude: point.latitude,
+            longitude: point.longitude,
+            meters: _meters,
+          ),
+        );
+      }
       _adding = false;
+      _selectedIndex = null;
+      _draftPoint = null;
     });
     _updateFitaMapFeatures();
   }

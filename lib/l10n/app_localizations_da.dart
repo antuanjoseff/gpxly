@@ -1019,7 +1019,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get alarmsFitaReached => 'Vejpunkt nået';
 
   @override
-  String get selectFitaMapTitle => 'Vælg punkter';
+  String get selectFitaMapTitle => 'Vejpunkter';
 
   @override
   String get selectFitaMapButton => 'Accepter';
@@ -1034,14 +1034,38 @@ class AppLocalizationsDa extends AppLocalizations {
   String get selectFitaMapNewPoint => 'Ny';
 
   @override
-  String get selectFitaMapNewPointRadius => 'Radius for nyt punkt';
+  String get selectFitaMapNewPointRadius => 'Nærhedsradius';
 
   @override
-  String get selectFitaMapAddPoint => 'Tilføj vejpunkt';
+  String get selectFitaMapDragHint => 'Redigering: træk det lilla punkt';
+
+  @override
+  String get selectFitaMapEditingWaypoint => 'Redigerer punkt';
+
+  @override
+  String get selectFitaMapNewWaypoint => 'Nyt punkt';
+
+  @override
+  String get selectFitaMapEditingHelp => 'Træk ikonet på kortet for at flytte det, eller juster radius.';
+
+  @override
+  String get selectFitaMapAddPoint => 'Tilføj';
 
   @override
   String get selectFitaMapDeletePoint => 'Slet valgt punkt';
 
   @override
   String get selectFitaMapDeleteAll => 'Slet alle';
+
+  @override
+  String get selectFitaMapDeleteAllConfirm => 'Vil du slette alle vejpunkter?';
+
+  @override
+  String get alarmsFitaResetConfirm => 'Vil du nulstille alle vejpunkter? De allerede nåede bliver afventende igen.';
+
+  @override
+  String get alarmsFitaResetYes => 'NULSTIL';
+
+  @override
+  String get alarmsFitaResetKeep => 'BEHOLD';
 }

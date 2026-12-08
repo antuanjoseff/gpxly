@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:strack_rec/models/waypoint.dart';
+import 'package:strack_rec/notifiers/alarm_settings_notifier.dart';
 import 'package:strack_rec/notifiers/dem_bounds_notifier.dart';
 import 'package:strack_rec/notifiers/elevation_selection_provider.dart';
 import 'package:strack_rec/theme/app_colors.dart';
@@ -498,6 +499,104 @@ Future<void> setupWaypointLayers(
     'waypoints_imported_label_layer',
     isCurrent: isCurrent,
   );
+}
+
+const double fitaMainMapIconSize = 0.27;
+
+Map<String, dynamic> buildFitaAlarmGeoJson(
+  List<FitaWaypoint> waypoints, {
+  required bool enabled,
+}) {
+  return _safeGeojson([
+    for (final waypoint in waypoints)
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [waypoint.longitude, waypoint.latitude],
+        },
+        "properties": {
+          "disabled": !enabled,
+          "reached": enabled && waypoint.reached,
+        },
+      },
+  ]);
+}
+
+Future<void> setupFitaAlarmLayer(
+  MapLibreMapController controller, {
+  bool Function()? isCurrent,
+}) async {
+  bool canContinue() => isCurrent?.call() ?? true;
+
+  try {
+    for (final name in const ['red', 'gray', 'green']) {
+      final image = await rootBundle.load(
+        'assets/icon/waypoint_selection_$name.png',
+      );
+      if (!canContinue()) return;
+      await _safeMapAdd(
+        controller,
+        () => controller.addImage(
+          'fita_alarm_icon_$name',
+          image.buffer.asUint8List(image.offsetInBytes, image.lengthInBytes),
+        ),
+        'fita_alarm_icon_$name',
+        isCurrent: isCurrent,
+        checkLayerExists: false,
+      );
+    }
+  } catch (e) {
+    debugPrint("⚠️ No s'ha pogut carregar fita_alarm_icon: $e");
+  }
+  if (!canContinue()) return;
+
+  await _safeAddGeoJsonSource(controller, 'fita_alarm_main_source', const {
+    "type": "FeatureCollection",
+    "features": [],
+  }, isCurrent: isCurrent);
+  if (!canContinue()) return;
+
+  await _safeMapAdd(
+    controller,
+    () => controller.addLayer(
+      'fita_alarm_main_source',
+      'fita_alarm_main_layer',
+      const SymbolLayerProperties(
+        iconImage: [
+          Expressions.caseExpression,
+          ['get', 'disabled'],
+          'fita_alarm_icon_gray',
+          ['get', 'reached'],
+          'fita_alarm_icon_green',
+          'fita_alarm_icon_red',
+        ],
+        iconSize: fitaMainMapIconSize,
+        iconAnchor: 'bottom',
+        iconAllowOverlap: false,
+        iconIgnorePlacement: false,
+      ),
+    ),
+    'fita_alarm_main_layer',
+    isCurrent: isCurrent,
+  );
+}
+
+void updateFitaAlarmSource(
+  MapLibreMapController controller,
+  List<FitaWaypoint> waypoints, {
+  required bool enabled,
+}) {
+  try {
+    controller.setGeoJsonSource(
+      'fita_alarm_main_source',
+      buildFitaAlarmGeoJson(waypoints, enabled: enabled),
+    );
+  } catch (e) {
+    debugPrint(
+      "⚠️ No s'ha pogut injectar el geojson a fita_alarm_main_source: $e",
+    );
+  }
 }
 
 Future<Uint8List> _createBlueDot() async {
