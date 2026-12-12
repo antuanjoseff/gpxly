@@ -207,6 +207,31 @@ Future<void> setupUserLocationLayer(
   );
   if (!canContinue()) return;
 
+  // track_animating_segment (per sota de selected_segment perquè les tisores
+  // també es vegin per sobre de la cua viva sense consolidar)
+  await _safeAddGeoJsonSource(controller, "track_animating_segment", const {
+    "type": "FeatureCollection",
+    "features": [],
+  }, isCurrent: isCurrent);
+  if (!canContinue()) return;
+
+  await _safeMapAdd(
+    controller,
+    () => controller.addLayer(
+      "track_animating_segment",
+      "track_animating_layer",
+      const LineLayerProperties(
+        lineColor: "#FF0000",
+        lineWidth: 4.0,
+        lineJoin: "round",
+        lineCap: "round",
+      ),
+    ),
+    "track_animating_layer",
+    isCurrent: isCurrent,
+  );
+  if (!canContinue()) return;
+
   // selected_segment_source
   await _safeAddGeoJsonSource(controller, "selected_segment_source", const {
     "type": "FeatureCollection",
@@ -247,30 +272,6 @@ Future<void> setupUserLocationLayer(
       ),
     ),
     "selected_segment_layer",
-    isCurrent: isCurrent,
-  );
-  if (!canContinue()) return;
-
-  // track_animating_segment
-  await _safeAddGeoJsonSource(controller, "track_animating_segment", const {
-    "type": "FeatureCollection",
-    "features": [],
-  }, isCurrent: isCurrent);
-  if (!canContinue()) return;
-
-  await _safeMapAdd(
-    controller,
-    () => controller.addLayer(
-      "track_animating_segment",
-      "track_animating_layer",
-      const LineLayerProperties(
-        lineColor: "#FF0000",
-        lineWidth: 4.0,
-        lineJoin: "round",
-        lineCap: "round",
-      ),
-    ),
-    "track_animating_layer",
     isCurrent: isCurrent,
   );
   if (!canContinue()) return;

@@ -169,6 +169,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
     if (!mounted || generation != _styleLoadGeneration) return;
 
+    // El segment animat (cua viva) ha de tenir el mateix aspecte que el track.
+    await mapController!.setLayerProperties(
+      "track_animating_layer",
+      LineLayerProperties(
+        lineColor: trackColorHex,
+        lineWidth: trackSettings.width.toDouble(),
+        lineCap: "round",
+        lineJoin: "round",
+      ),
+    );
+    if (!mounted || generation != _styleLoadGeneration) return;
+
     // 🚀 CORRECCIÓ DEFINITIVA 2 (Ruta importada):
     final String importedColorHex =
         importedSettings.color.toMapLibreColor().isNotEmpty
@@ -1154,14 +1166,16 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
       // 🛡️ Encapsulem els canvis de propietats natius en un try/catch segur
       try {
+        final trackLineProps = LineLayerProperties(
+          lineColor: next.color.toMapLibreColor(),
+          lineWidth: next.width,
+          lineCap: "round",
+          lineJoin: "round",
+        );
+        mapController?.setLayerProperties("track_line_layer", trackLineProps);
         mapController?.setLayerProperties(
-          "track_line_layer",
-          LineLayerProperties(
-            lineColor: next.color.toMapLibreColor(),
-            lineWidth: next.width,
-            lineCap: "round",
-            lineJoin: "round",
-          ),
+          "track_animating_layer",
+          trackLineProps,
         );
       } on PlatformException catch (e) {
         print(
